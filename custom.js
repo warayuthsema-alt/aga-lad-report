@@ -31,6 +31,15 @@ const curKey = () => mk(Y, M);
 const siteFromHash = () => (location.hash.match(/c=(custom-[a-z0-9]+)/) || [])[1] || null;
 const C = k => cfg[k] ?? CUSTOM_DEF[k];
 
+/* หาบล็อกเดียวกันในรายงานเดือนอื่น: id ตรงกันก่อน → ถ้าไม่มี (เช่น สร้างเดือนหลังก่อนแล้วย้อนมาทำเดือนก่อน) ใช้ประเภท+ชื่อหัวข้อ → ประเภท+ลำดับ */
+function peerBlock(r, b) {
+  if (!r || !b) return null; const bs = upgrade(r).blocks || [];
+  const byId = bs.find(x => x.id === b.id); if (byId) return byId;
+  const same = bs.filter(x => x.type === b.type); if (!same.length) return null;
+  const t = (b.title || '').trim(); const byT = same.filter(x => (x.title || '').trim() === t); if (byT.length === 1) return byT[0];
+  const mine = (cur().blocks || []).filter(x => x.type === b.type); const i = mine.findIndex(x => x.id === b.id);
+  const pool = byT.length > 1 ? byT : same; return pool[Math.max(0, Math.min(i, pool.length - 1))] || null;
+}
 function prevReport(k) { const ks = Object.keys(reports).filter(x => x < k && !reports[x]._new).sort(); return ks.length ? reports[ks[ks.length - 1]] : null; }
 /* รายงานรุ่นแรก (ก่อนมีระบบบล็อก) → แปลงเป็นบล็อก */
 const PEST_ORDER = ['แมลงหวี่', 'แมลงวัน', 'แมลงสาบ', 'ปลวก', 'หนู', 'ยุง', 'จิ้งจก', 'มด'];
@@ -53,8 +62,9 @@ function upgrade(r) {
   delete r.chem; delete r.techs; delete r.sections; delete r.photos; return migrate(r);
 }
 /* เดือนใหม่: คัดลอกโครงรายงานจากเดือนก่อน ล้างตัวเลข/รูป */
+function nextReport(k) { const ks = Object.keys(reports).filter(x => x > k && !reports[x]._new).sort(); return ks.length ? reports[ks[0]] : null; }
 function blank(k) {
-  const p = prevReport(k);
+  const p = prevReport(k) || nextReport(k); /* ไม่มีเดือนก่อน → ใช้โครงจากเดือนถัดไป ให้บล็อกเชื่อมกัน */
   if (!p) return { svcDate: '', blocks: PRESETS[cfg.preset || 'standard'].make() };
   const blocks = clone(upgrade(p).blocks).map(b => {
     if (b.type === 'stations') b.rows.forEach(r => { r.v = r.v.map(() => 0); r.rem = ''; });
@@ -174,7 +184,7 @@ function piecesStations(b) {
   for (let i = 0; i < b.rows.length; i += 22) { const part = b.rows.slice(i, i + 22).map((x, j) => row(x, i + j)).join(''); out.push({ h: `<table class="xct st">${hd}${part}${i + 22 >= b.rows.length ? totRow : ''}</table>` }); }
   if (!b.rows.length) out.push({ h: '<p class="xnote">— ยังไม่มีจุด —</p>' });
   if (b.chart) {
-    const ks = yearKeys(); const vals = ks.map(k => { if (k > curKey()) return null; if (k === curKey()) return stTotalOf(b); const rr = reports[k]; if (!rr || rr._new) return null; const bb = upgrade(rr).blocks.find(x => x.id === b.id); return bb ? stTotalOf(bb) : null; });
+    const ks = yearKeys(); const vals = ks.map(k => { if (k > curKey()) return null; if (k === curKey()) return stTotalOf(b); const rr = reports[k]; if (!rr || rr._new) return null; const bb = peerBlock(rr, b); return bb ? stTotalOf(bb) : null; });
     const img = barChart({ w: 680, h: 230, title: (b.chartTitle || 'จำนวนที่พบในแต่ละเดือน') + (b.unit ? ` (${b.unit})` : ''), labels: ks.map(mShort), vals, hi: ks.indexOf(curKey()), alert: b.alert, action: b.action });
     out.push({ h: `<div class="xchart"><img src="${img}" style="width:680px"></div>` });
   }
@@ -284,7 +294,7 @@ function piecesRooms(b) {
     for (let i = 0; i < st.list.length; i += 150) { const part = st.list.slice(i, i + 150); const rows = []; for (let j = 0; j < part.length; j += 10) rows.push(part.slice(j, j + 10));
       out.push({ h: `<table class="xct xrn">${rows.map(r => `<tr>${Array.from({ length: 10 }, (_, k) => `<td>${esc(r[k] || '')}</td>`).join('')}</tr>`).join('')}</table>` }); } }
   if ((b.note || '').trim()) out.push({ h: `<div class="xnote"><b>หมายเหตุ / สาเหตุที่เข้าไม่ได้</b> ${nl(b.note)}</div>` });
-  if (b.chart !== false) { const ks = yearKeys(); const vals = ks.map(k => { if (k > curKey()) return null; if (k === curKey()) return st.tot ? st.pDone : null; const rr = reports[k]; if (!rr || rr._new) return null; const bb = upgrade(rr).blocks.find(x => x.id === b.id); return bb && +bb.total ? roomStat(bb).pDone : null; });
+  if (b.chart !== false) { const ks = yearKeys(); const vals = ks.map(k => { if (k > curKey()) return null; if (k === curKey()) return st.tot ? st.pDone : null; const rr = reports[k]; if (!rr || rr._new) return null; const bb = peerBlock(rr, b); return bb && +bb.total ? roomStat(bb).pDone : null; });
     out.push({ h: `<div class="xchart"><img src="${barChart({ w: 680, h: 210, title: 'ร้อยละห้องพักที่เข้าทำบริการได้ในแต่ละเดือน (%)', labels: ks.map(mShort), vals, hi: ks.indexOf(curKey()) })}" style="width:680px"></div>` }); }
   return out;
 }
@@ -316,7 +326,7 @@ function piecesComplain(b) {
 }
 /* วิเคราะห์ผลรอบ 3 เดือน (ใต้ตารางสถานี) — ร่างอัตโนมัติจากตัวเลข แก้ข้อความเองได้ */
 function stationHist(b, n) { const ks = Array.from({ length: n }, (_, i) => addMonths(curKey(), i - n + 1));
-  return ks.map(k => { if (k === curKey()) return { k, b }; const rr = reports[k]; if (!rr || rr._new) return { k, b: null }; return { k, b: upgrade(rr).blocks.find(x => x.id === b.id) || null }; }); }
+  return ks.map(k => { if (k === curKey()) return { k, b }; const rr = reports[k]; if (!rr || rr._new) return { k, b: null }; return { k, b: peerBlock(rr, b) || null }; }); }
 function draftAnalysis(b) {
   const h = stationHist(b, 3).filter(x => x.b); const u = b.unit || ''; const avg = b.agg === 'avg'; const first = h[0].k, last = h[h.length - 1].k;
   const tots = h.map(x => stTotalOf(x.b)); const meanAll = r1(sum(tots) / tots.length);
@@ -425,7 +435,7 @@ function renderLayout() {
 }
 /* ── แท็บกรอกข้อมูล ── */
 function numIn(attrs, v) { return `<input type="number" inputmode="numeric" min="0" step="1" ${attrs} value="${v}" class="num">`; }
-function prevBlock(b) { const p = prevReport(curKey()); if (!p) return null; return upgrade(p).blocks.find(x => x.id === b.id) || null; }
+function prevBlock(b) { const p = prevReport(curKey()); if (!p) return null; return peerBlock(p, b); }
 function editorOf(b) {
   if (b.type === 'cover') return `<p class="hint">ข้อมูลหน้าปกมาจากแท็บ 1 (ชื่อลูกค้า เลขที่สัญญา ผู้จัดทำ วันที่) · ตัวเลือกการแสดงผลอยู่ในแท็บ 2</p>`;
   if (b.type === 'chem') { const pl = [...new Set([...cpests(), ...b.rows.map(c => c.pest).filter(Boolean)])]; const miss = cpests().filter(p => !b.rows.some(c => c.pest === p));
@@ -487,7 +497,7 @@ function editorOf(b) {
     <div class="bulk" style="display:none"><textarea rows="5" placeholder="บรรทัดละ 1 พื้นที่"></textarea><div class="row"><button class="btn sm pri" data-x="ibulkok">เพิ่มพื้นที่เหล่านี้</button></div></div>`; }
   return '';
 }
-function laterKeys(b) { return Object.keys(reports).filter(k => k > curKey() && !reports[k]._new && (upgrade(reports[k]).blocks || []).some(x => x.id === b.id)).sort(); }
+function laterKeys(b) { return Object.keys(reports).filter(k => k > curKey() && !reports[k]._new && !!peerBlock(reports[k], b)).sort(); }
 function layoutEd(b, intro) {
   const L = b.layouts || [], H = b.layoutHist || [];
   const card = (x, j) => `<div class="lay-i"><div class="th ${x.id.startsWith('up:') ? 'up' : ''}" style="width:${x.w >= x.h ? 160 : 113}px;height:${x.w >= x.h ? 113 : 160}px;background-image:url('${esc(imgURL(x.id))}')"><span class="idx">${j + 1}</span><div class="ctl"><button data-lmv="-1" data-j="${j}">◀</button><button data-lrm="${j}">✕</button><button data-lmv="1" data-j="${j}">▶</button></div></div>
@@ -518,7 +528,7 @@ function bindLayout(box, b, re) {
   box.querySelectorAll('[data-lback]').forEach(x => x.onclick = () => { const k = +x.dataset.lback, h = b.layoutHist[k]; const rev = Math.max(0, ...b.layouts.map(y => y.rev || 1), ...b.layoutHist.map(y => y.rev || 1)) + 1;
     b.layouts.push({ id: h.id, w: h.w, h: h.h, cap: h.cap || '', rev, eff, note: `นำเลเอ้า Rev.${h.rev || 1} กลับมาใช้` }); b._layChanged = true; markDirty(); re(); toast('นำกลับมาเป็นแผ่นที่ ' + b.layouts.length + ' (ลบแผ่นปัจจุบันที่ไม่ใช้ได้)'); });
   box.querySelectorAll('[data-lhdel]').forEach(x => x.onclick = () => { if (!x.dataset.sure) { x.dataset.sure = 1; x.textContent = 'ยืนยันลบ'; return; } b.layoutHist.splice(+x.dataset.lhdel, 1); markDirty(); re(); });
-  const sy = box.querySelector('[data-lsync]'); if (sy) sy.onclick = () => { const ks = laterKeys(b); ks.forEach(k => { const bb = upgrade(reports[k]).blocks.find(y => y.id === b.id); if (bb) { bb.layouts = clone(b.layouts); bb.layoutHist = clone(b.layoutHist); pending.add(k); } }); delete b._layChanged; markDirty(); re(); toast('อัปเดตเลเอ้า ' + ks.length + ' เดือนแล้ว'); };
+  const sy = box.querySelector('[data-lsync]'); if (sy) sy.onclick = () => { const ks = laterKeys(b); ks.forEach(k => { const bb = peerBlock(reports[k], b); if (bb) { bb.layouts = clone(b.layouts); bb.layoutHist = clone(b.layoutHist); pending.add(k); } }); delete b._layChanged; markDirty(); re(); toast('อัปเดตเลเอ้า ' + ks.length + ' เดือนแล้ว'); };
   d.ondragover = e => { e.preventDefault(); d.classList.add('ov'); }; d.ondragleave = () => d.classList.remove('ov'); d.ondrop = e => { e.preventDefault(); d.classList.remove('ov'); take([...e.dataTransfer.files]); };
   box.querySelectorAll('[data-lmv]').forEach(x => x.onclick = () => { const j = +x.dataset.j, k = j + +x.dataset.lmv; if (k < 0 || k >= b.layouts.length) return; [b.layouts[j], b.layouts[k]] = [b.layouts[k], b.layouts[j]]; markDirty(); re(); });
   box.querySelectorAll('[data-lrm]').forEach(x => x.onclick = () => { if (!x.dataset.sure) { x.dataset.sure = 1; x.textContent = '?'; return; } const o = b.layouts.splice(+x.dataset.lrm, 1)[0]; if (o && o.id && !o.id.startsWith('up:') && (o.eff || '') < eff) b.layoutHist.unshift(Object.assign({}, o, { until: eff, note: (o.note ? o.note + ' · ' : '') + 'ยกเลิกแผ่นนี้' })); b._layChanged = true; markDirty(); re(); });
