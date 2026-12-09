@@ -252,6 +252,9 @@ function pageChem() {
   <div class="note def"><b>นิยาม Least-toxic ตาม LEED:</b> เหยื่อในภาชนะ/กล่องล็อกที่ป้องกันการสัมผัส, เจลหรือครีมที่หยอดตามรอยแยกซอกมุม (Crack & crevice), สารที่ไม่ฟุ้งกระจาย, กับดักและอุปกรณ์ไม่ใช้สารเคมี — การฉีดพ่น พ่นหมอกควัน หรือรมยา ถือเป็น Non least-toxic ต้องแจ้งผู้ใช้อาคารล่วงหน้า
 <b>LEED least-toxic definition:</b> baits in tamper-resistant/enclosed containers, gels or pastes applied as crack-and-crevice treatment, non-volatile products and non-chemical traps. Sprays, fogging and fumigation are non least-toxic and require universal notification.</div>`);
 }
+function pagesLayout() {
+  return (cfg.layouts || []).filter(l => l.id).map(l => page(l.o || 'L', 'แผนผัง', l.label || 'แผนผังตำแหน่งจุดวางอุปกรณ์', 'Pest Monitoring Device Location Plan', `<div style="position:absolute;inset:0;background:url('${imgURL(l.id)}') center/contain no-repeat"></div>`));
+}
 function pagesPhotos(r) {
   const ph = r.photos.filter(p => p.id); if (!ph.length) return [];
   return chunk(ph, 6).map((rows, pi, all) => page('P', 'รูปภาพ', 'รูปภาพการปฏิบัติงาน' + (all.length > 1 ? ` (${pi + 1}/${all.length})` : ''), 'Service Photographs', `<div class="pgrid">${rows.map(p => `<div class="ph"><div class="im" style="background-image:url('${imgURL(p.id)}')"></div><p>${esc(p.cap || '')}</p></div>`).join('')}</div>`));
@@ -270,7 +273,7 @@ We certify that pest management services for ${esc(EN_M[M - 1] + ' ' + Y)} were 
 function buildPages() {
   const r = cur(); const off = cfg.off || {}; const P = [cover()];
   P.push(pageSummary(r));
-  if (!off.insp) P.push(...pagesInsp(r)); if (!off.dev) P.push(pageDev(r)); P.push(...pagesApps(r));
+  if (!off.insp) P.push(...pagesInsp(r)); if (!off.dev) P.push(pageDev(r)); if (!off.layout) P.push(...pagesLayout()); P.push(...pagesApps(r));
   if (!off.acts) P.push(...pagesActs(r)); if (!off.cmp) P.push(pageCmp(r)); if (!off.chem) P.push(pageChem());
   P.push(...pagesPhotos(r)); P.push(pageSign(r));
   return P;
@@ -489,8 +492,12 @@ function renderCfg() {
   <div class="card"><h2>รายชื่อพื้นที่ตรวจ (บรรทัดละ 1 พื้นที่)</h2><textarea id="cfAreas" rows="8" style="width:100%;font:inherit">${esc((cfg.areas || []).join('\n'))}</textarea>
   <h2 style="margin-top:14px">รายชื่อช่าง (บรรทัดละ 1 คน)</h2><textarea id="cfTechs" rows="4" style="width:100%;font:inherit">${esc((cfg.techs || []).join('\n'))}</textarea>
   <p class="hint">พื้นที่ใหม่จะมีผลกับเดือนที่ยังไม่เริ่มทำ (เดือนที่ทำแล้วแก้ในแท็บตรวจพื้นที่)</p></div>
-  <div class="card"><h2>หน้าที่แสดงในรายงาน</h2><div class="row">${[['insp', 'การตรวจพื้นที่'], ['dev', 'อุปกรณ์เฝ้าระวัง'], ['acts', 'มาตรการป้องกัน'], ['cmp', 'ข้อร้องเรียน'], ['chem', 'ทะเบียนสารเคมี']].map(([k, t]) => `<label><input type="checkbox" data-off="${k}" ${off[k] ? '' : 'checked'}> ${t}</label>`).join(' ')}</div>
+  <div class="card"><h2>หน้าที่แสดงในรายงาน</h2><div class="row">${[['insp', 'การตรวจพื้นที่'], ['dev', 'อุปกรณ์เฝ้าระวัง'], ['layout', 'แผนผัง (Layout)'], ['acts', 'มาตรการป้องกัน'], ['cmp', 'ข้อร้องเรียน'], ['chem', 'ทะเบียนสารเคมี']].map(([k, t]) => `<label><input type="checkbox" data-off="${k}" ${off[k] ? '' : 'checked'}> ${t}</label>`).join(' ')}</div>
   <p class="hint">หน้าปก สรุปผล/ตรวจสอบ LEED บันทึกการใช้สาร และหน้ารับรอง แสดงเสมอ (เป็นข้อกำหนดหลักของ LEED)</p></div>
+  <div class="card"><h2>แผนผัง (Layout) ตำแหน่งจุดวางอุปกรณ์</h2><p class="hint">อัปโหลดรูปแผนผังได้หลายแผ่น (เช่น แยกชั้น) · 1 แผ่นต่อ 1 หน้า ต่อจากหน้าอุปกรณ์เฝ้าระวัง · ไฟล์ PDF ให้แปลงเป็นรูปก่อน (JPG/PNG)</p>
+  <div class="phs" id="lays">${(cfg.layouts || []).map((l, i) => `<div class="ph"><img src="${esc(imgURL(l.id))}" style="object-fit:contain;background:#fff"><input data-lay="${i}" value="${esc(l.label || '')}" placeholder="ชื่อแผนผัง เช่น Location Plan ชั้น 1">
+  <div class="row"><select data-lo="${i}"><option value="L" ${l.o !== 'P' ? 'selected' : ''}>แนวนอน</option><option value="P" ${l.o === 'P' ? 'selected' : ''}>แนวตั้ง</option></select><button class="btn sm" data-lrm="${i}" style="color:#d92d20">ลบ</button></div></div>`).join('') || '<p class="hint">ยังไม่มีแผนผัง</p>'}</div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="addLay">+ อัปโหลดแผนผัง</button><span class="hint" id="layMsg"></span></div><p class="hint">ชื่อ/แนวกระดาษ กด "บันทึกการตั้งค่า" ด้านล่าง</p></div>
   <div class="card"><h2>ลายเซ็นผู้จัดทำ</h2><div class="row">${cfg.sign ? `<img src="${esc(imgURL(cfg.sign))}" style="height:50px">` : ''}<button class="btn sm" id="upSign">อัปโหลดลายเซ็น (PNG พื้นใส)</button></div></div>
   <div class="card"><h2>ลิงก์สำหรับลูกค้า</h2><p class="hint">ลูกค้าดูและดาวน์โหลดได้เฉพาะรายงานที่กด "ส่งให้ลูกค้า" แล้ว แก้ไขไม่ได้</p>
   <div class="row"><button class="btn" id="btnClientLink">แสดงลิงก์ลูกค้า</button><input type="text" id="clientLink" readonly style="flex:1"><button class="btn" id="copyLink">คัดลอก</button></div></div>
@@ -500,6 +507,13 @@ function renderCfg() {
   tableEd($('#edChem'), chems, [{ k: 'name', h: 'ชื่อการค้า', w: 170, list: 'dlChem' }, { k: 'active', h: 'สารออกฤทธิ์', w: 140 }, { k: 'reg', h: 'เลขทะเบียน วอส.', w: 110 }, { k: 'form', h: 'รูปแบบการใช้', w: 170 }, { k: 'pest', h: 'เป้าหมาย', w: 120 },
     { k: 'cat', h: 'ประเภท LEED', t: 'sel', o: [['least', 'Least-toxic'], ['non', 'Non least-toxic']] }], () => ({ name: '', active: '', reg: '', form: '', pest: '', cat: 'non' }),
     { onEdit: (x, k, draw) => { if (k === 'name' && typeof CHEM_MASTER !== 'undefined') { const m = CHEM_MASTER.find(c => c[1] === x.name); if (m) { x.active = m[2]; x.form = m[4]; x.pest = m[0]; x.cat = /เหยื่อ|เจล|กาว|IGR|กับดัก/.test(m[4] + m[5]) ? 'least' : 'non'; draw(); } } } });
+  const lays = clone(cfg.layouts || []);
+  el.querySelectorAll('[data-lay]').forEach(e => e.oninput = () => { lays[+e.dataset.lay].label = e.value; });
+  el.querySelectorAll('[data-lo]').forEach(e => e.onchange = () => { lays[+e.dataset.lo].o = e.value; });
+  el.querySelectorAll('[data-lrm]').forEach(b => b.onclick = async () => { if (!confirm('ลบแผนผังนี้?')) return; cfg.layouts.splice(+b.dataset.lrm, 1); await saveCfg(); renderCfg(); toast('ลบแล้ว'); });
+  $('#addLay').onclick = async () => { const fs = await pickFiles(true); let n = 0;
+    for (const f of fs) { $('#layMsg').textContent = `กำลังอัปโหลด ${++n}/${fs.length}`; try { const id = await uploadImg(await shrink(f, 2600, .9)); cfg.layouts = cfg.layouts || []; cfg.layouts.push({ id, label: 'แผนผังตำแหน่งจุดวางอุปกรณ์ / Location Plan', o: 'L' }); } catch (e) { toast(e.message); } }
+    if (fs.length) { await saveCfg(); renderCfg(); toast('อัปโหลดแผนผังแล้ว'); } };
   $('#upSign').onclick = async () => { const [f] = await pickFiles(false, 'image/png,image/*'); if (!f) return; try { cfg.sign = await uploadImg(f, 'png', f.type || 'image/png'); await saveCfg(); renderCfg(); toast('อัปโหลดลายเซ็นแล้ว'); } catch (e) { toast(e.message); } };
   $('#btnClientLink').onclick = async () => { try { const ck = await rpc('lad_client_key', { p_site: SITE }); $('#clientLink').value = location.origin + location.pathname + '?k=' + ck; } catch (e) { toast(e.message); } };
   $('#copyLink').onclick = () => { const i = $('#clientLink'); i.select(); navigator.clipboard?.writeText(i.value).then(() => toast('คัดลอกแล้ว'), () => { }); };
@@ -507,7 +521,7 @@ function renderCfg() {
     try {
       el.querySelectorAll('[data-c]').forEach(e => { let v = e.value; if (e.type === 'number') v = +v; if (e.dataset.c === 'contracts') v = v.split(',').map(s => s.trim()).filter(Boolean); cfg[e.dataset.c] = v; });
       cfg.areas = $('#cfAreas').value.split('\n').map(s => s.trim()).filter(Boolean); cfg.techs = $('#cfTechs').value.split('\n').map(s => s.trim()).filter(Boolean);
-      cfg.chems = chems.filter(c => c.name.trim()); cfg.off = {}; el.querySelectorAll('[data-off]').forEach(c => { if (!c.checked) cfg.off[c.dataset.off] = true; });
+      cfg.chems = chems.filter(c => c.name.trim()); cfg.layouts = lays; cfg.off = {}; el.querySelectorAll('[data-off]').forEach(c => { if (!c.checked) cfg.off[c.dataset.off] = true; });
       await saveCfg(); $('#cfgMsg').textContent = 'บันทึกแล้ว ✓'; renderAll(); goTab('cfg');
     } catch (e) { $('#cfgMsg').textContent = 'บันทึกไม่สำเร็จ: ' + e.message; }
   };
