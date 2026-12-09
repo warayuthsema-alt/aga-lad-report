@@ -102,19 +102,29 @@ function blank(k) {
     insp: (cfg.areas || []).map(a => ({ area: a, pest: '', level: 'none', cond: '', act: 'ตรวจสอบ ไม่พบสัตว์พาหะ / Inspected, no pest activity' })),
     dev: p ? p.dev.map(d => ({ type: d.type, area: d.area, total: d.total, active: 0, count: 0, note: '' })) : (cfg.devices || []).map(d => ({ type: d.type, area: d.area, total: d.total, active: 0, count: 0, note: '' })),
     apps: [], acts: p ? p.acts.filter(a => a.status !== 'done').map(a => Object.assign({}, a, { from: a.from || addMonths(k, -1) })) : [],
-    cmp: [], photos: [], summary: '', rec: (p && p.rec) || ''
+    cmp: [], photos: [], summary: '', rec: (p && p.rec) || '', bait: []
   };
 }
 function normalize(r) {
   r.visits = Array.isArray(r.visits) && r.visits.length ? r.visits : [{ date: '', time: '', techs: '' }];
   ['insp', 'dev', 'apps', 'acts', 'cmp', 'photos'].forEach(k => { if (!Array.isArray(r[k])) r[k] = []; });
   r.summary = r.summary || ''; r.rec = r.rec || '';
+  if (hasBait()) { const cap = +cfg.bait.cap || 2; r.bait = cfg.bait.st.map((_, i) => { const x = (r.bait || [])[i] || {}; const n = Math.max(0, Math.min(cap, Math.round(+x.n || 0))); return { s: n && (!x.s || x.s === 'ok') ? 'gnaw' : (x.s || 'ok'), n, rep: x.rep || '', rem: x.rem || '' }; }); }
   return r;
 }
 const curKey = () => mk(Y, M);
 function cur() { const k = curKey(); if (!reports[k]) { reports[k] = blank(k); reports[k]._new = true; } return normalize(reports[k]); }
 function dataOf(k) { if (k === curKey()) return cur(); const r = reports[k]; return r && !r._new ? normalize(r) : null; }
 function yearKeys() { const ys = cfg.yearStart || 1; const fy = M >= ys ? Y : Y - 1; return Array.from({ length: 12 }, (_, i) => addMonths(mk(fy, ys), i)); }
+const hasBait = () => !!(cfg.bait && cfg.bait.st && cfg.bait.st.length);
+const BS = { ok: 'ปกติ ไม่กัดแทะ / No activity', gnaw: 'กัดแทะ / Gnawed', lost: 'เหยื่อหาย / Bait missing', dmg: 'กล่องชำรุด-เคลื่อนย้าย / Damaged-moved', na: 'เข้าตรวจไม่ได้ / No access' };
+const BS_S = { ok: 'ปกติ', gnaw: 'กัดแทะ', lost: 'เหยื่อหาย', dmg: 'ชำรุด', na: 'เข้าไม่ได้' };
+function baitStat(r) { if (!r || !hasBait() || !r.bait || !r.bait.length) return null; const b = r.bait; const cap = +cfg.bait.cap || 2;
+  const act = b.filter(x => x.s === 'gnaw' || x.s === 'lost' || x.n > 0).length, blocks = sum(b.map(x => x.n));
+  return { tot: b.length, act, blocks, pct: Math.round(blocks * 1000 / (b.length * cap)) / 10, stPct: Math.round(act * 1000 / b.length) / 10, issue: b.filter(x => x.s === 'dmg' || x.s === 'na').length }; }
+function syncBaitDev(r) { const bs = baitStat(r); if (!bs) return; let d = r.dev.find(x => /เหยื่อ|bait/i.test(x.type));
+  if (!d) { d = { type: 'กล่องเหยื่อพิษกำจัดหนู / Rodent bait station', area: 'รอบอาคาร / Perimeter', note: '' }; r.dev.unshift(d); }
+  d.total = bs.tot; d.active = bs.act; d.count = bs.blocks; d.note = `กัดแทะ ${bs.blocks} ก้อน (${bs.pct}%) / ${bs.blocks} blocks gnawed`; }
 const chemOf = n => (cfg.chems || []).find(c => c.name === n);
 const isLeast = a => (a.cat || (chemOf(a.chem) || {}).cat) === 'least';
 
@@ -171,11 +181,11 @@ function cover() {
 function barChart(labels, series, w, h, title) {
   const max = Math.max(1, ...labels.map((_, i) => sum(series.map(s => s.v[i] || 0))));
   const step = max <= 5 ? 1 : Math.ceil(max / 5); const top = step * Math.ceil(max / step);
-  const L = 34, B = 34, T = 22, pw = w - L - 10, ph = h - B - T, bw = pw / labels.length;
+  const L = 34, B = 34, T = 30, pw = w - L - 10, ph = h - B - T, bw = pw / labels.length;
   let g = `<text x="${w / 2}" y="14" text-anchor="middle" font-size="12" font-weight="700">${esc(title)}</text>`;
   for (let v = 0; v <= top; v += step) { const y = T + ph - v / top * ph; g += `<line x1="${L}" x2="${w - 10}" y1="${y}" y2="${y}" stroke="#ddd"/><text x="${L - 5}" y="${y + 4}" font-size="10" text-anchor="end">${v}</text>`; }
   labels.forEach((lb, i) => { let base = 0; series.forEach(s => { const v = s.v[i]; if (v == null) return; const hh = v / top * ph; const y = T + ph - (base + v) / top * ph;
-    if (hh > 0) g += `<rect x="${L + i * bw + bw * .2}" y="${y}" width="${bw * .6}" height="${hh}" fill="${s.c}"/>`; base += v; });
+     const bwd = Math.min(bw * .6, 70); if (hh > 0) g += `<rect x="${L + i * bw + (bw - bwd) / 2}" y="${y}" width="${bwd}" height="${hh}" fill="${s.c}"/>`; base += v; });
     if (base) g += `<text x="${L + i * bw + bw / 2}" y="${T + ph - base / top * ph - 3}" font-size="10" text-anchor="middle">${base}</text>`;
     g += `<text x="${L + i * bw + bw / 2}" y="${T + ph + 13}" font-size="10" text-anchor="middle">${esc(lb)}</text>`; });
   g += series.map((s, j) => `<rect x="${L + j * 170}" y="${h - 12}" width="10" height="10" fill="${s.c}"/><text x="${L + j * 170 + 14}" y="${h - 3}" font-size="10">${esc(s.n)}</text>`).join('');
@@ -252,6 +262,17 @@ function pageChem() {
   <div class="note def"><b>นิยาม Least-toxic ตาม LEED:</b> เหยื่อในภาชนะ/กล่องล็อกที่ป้องกันการสัมผัส, เจลหรือครีมที่หยอดตามรอยแยกซอกมุม (Crack & crevice), สารที่ไม่ฟุ้งกระจาย, กับดักและอุปกรณ์ไม่ใช้สารเคมี — การฉีดพ่น พ่นหมอกควัน หรือรมยา ถือเป็น Non least-toxic ต้องแจ้งผู้ใช้อาคารล่วงหน้า
 <b>LEED least-toxic definition:</b> baits in tamper-resistant/enclosed containers, gels or pastes applied as crack-and-crevice treatment, non-volatile products and non-chemical traps. Sprays, fogging and fumigation are non least-toxic and require universal notification.</div>`);
 }
+function pageBait(r) {
+  const bs = baitStat(r), cap = +cfg.bait.cap || 2, half = Math.ceil(r.bait.length / 2), ks = yearKeys(), k = curKey();
+  const tb = (from, to) => `<table class="t" style="font-size:10.5px"><tr><th style="width:42%">จุดวางกล่อง<small>Station</small></th><th>สถานะ<small>Status</small></th><th style="width:15%">กัดแทะ (ก้อน)<small>Gnawed</small></th><th style="width:16%">หมายเหตุ<small>Remark</small></th></tr>
+    ${r.bait.slice(from, to).map((x, j) => `<tr><td>${esc(cfg.bait.st[from + j])}</td><td class="c ${x.s === 'ok' ? 'ok' : x.s === 'gnaw' || x.s === 'lost' ? 'bad' : 'mid'}">${esc(BS_S[x.s] || '-')}</td><td class="c">${x.n}</td><td>${esc([x.rep ? 'เปลี่ยนเหยื่อ' : '', x.rem].filter(Boolean).join(' · ') || '')}</td></tr>`).join('')}</table>`;
+  return page('P', 'กล่องเหยื่อพิษกำจัดหนู', 'ผลตรวจกล่องเหยื่อพิษกำจัดหนู', 'Rodent Bait Station Inspection Record', `
+  <div class="tiles"><div class="tile"><b>${bs.tot}</b><span>กล่องทั้งหมด<br>Total stations</span></div><div class="tile"><b class="${bs.act ? 'bad' : 'ok'}">${bs.act}</b><span>กล่องที่พบกัดแทะ<br>Stations with activity (${bs.stPct}%)</span></div>
+  <div class="tile"><b class="${bs.blocks ? 'bad' : 'ok'}">${bs.blocks}</b><span>เหยื่อถูกกัดแทะ (ก้อน)<br>Blocks gnawed (${bs.pct}%)</span></div><div class="tile"><b class="${bs.issue ? 'mid' : 'ok'}">${bs.issue}</b><span>ชำรุด / เข้าไม่ได้<br>Damaged / no access</span></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${tb(0, half)}${tb(half, r.bait.length)}</div>
+  <div style="margin-top:6px">${barChart(ks.map(x => EN_S[+x.slice(5) - 1]), [{ n: 'กล่องที่พบกัดแทะ / Stations with activity', c: '#c0392b', v: ks.map(x => { const d = x <= k ? dataOf(x) : null; const b = baitStat(d); return b ? b.act : null; }) }], 726, 175, 'จำนวนกล่องที่พบการกัดแทะรายเดือน / Monthly stations with rodent activity')}</div>
+  <div class="def">% การกัดแทะ = จำนวนก้อนที่ถูกกัดแทะ × 100 ÷ (จำนวนกล่อง × ${cap} ก้อน) / Gnawing % = blocks gnawed × 100 ÷ (stations × ${cap} blocks) · กล่องเหยื่อเป็นแบบล็อกกันเปิด จัดเป็น Least-toxic ตาม LEED / Tamper-resistant stations = least-toxic under LEED</div>`);
+}
 function pagesLayout() {
   return (cfg.layouts || []).filter(l => l.id).map(l => page(l.o || 'L', 'แผนผัง', l.label || 'แผนผังตำแหน่งจุดวางอุปกรณ์', 'Pest Monitoring Device Location Plan', `<div style="position:absolute;inset:0;background:url('${imgURL(l.id)}') center/contain no-repeat"></div>`));
 }
@@ -273,7 +294,7 @@ We certify that pest management services for ${esc(EN_M[M - 1] + ' ' + Y)} were 
 function buildPages() {
   const r = cur(); const off = cfg.off || {}; const P = [cover()];
   P.push(pageSummary(r));
-  if (!off.insp) P.push(...pagesInsp(r)); if (!off.dev) P.push(pageDev(r)); if (!off.layout) P.push(...pagesLayout()); P.push(...pagesApps(r));
+  if (!off.insp) P.push(...pagesInsp(r)); if (!off.dev) P.push(pageDev(r)); if (hasBait() && !off.bait) P.push(pageBait(r)); if (!off.layout) P.push(...pagesLayout()); P.push(...pagesApps(r));
   if (!off.acts) P.push(...pagesActs(r)); if (!off.cmp) P.push(pageCmp(r)); if (!off.chem) P.push(pageChem());
   P.push(...pagesPhotos(r)); P.push(pageSign(r));
   return P;
@@ -305,8 +326,10 @@ function tableEd(el, rows, cols, blankRow, opt = {}) {
 }
 
 /* ───────── UI ───────── */
-const TABS = [['info', 'การเข้าบริการ & สรุป'], ['insp', 'ตรวจพื้นที่'], ['dev', 'อุปกรณ์เฝ้าระวัง'], ['apps', 'การใช้สารเคมี & แจ้งเตือน'], ['acts', 'มาตรการป้องกัน'], ['cmp', 'ข้อร้องเรียน'], ['photos', 'รูปภาพ'], ['out', 'ตรวจ & PDF'], ['cfg', 'ตั้งค่า']];
+let TABS = [];
+const mkTabs = () => [['info', 'การเข้าบริการ & สรุป'], ['insp', 'ตรวจพื้นที่'], ['dev', 'อุปกรณ์เฝ้าระวัง'], ...(hasBait() ? [['bait', 'กล่องเหยื่อหนู']] : []), ['apps', 'การใช้สารเคมี & แจ้งเตือน'], ['acts', 'มาตรการป้องกัน'], ['cmp', 'ข้อร้องเรียน'], ['photos', 'รูปภาพ'], ['out', 'ตรวจ & PDF'], ['cfg', 'ตั้งค่า']];
 function buildShell() {
+  TABS = mkTabs();
   document.title = cfg.title; $('#appTitle').textContent = cfg.title;
   $('#tabs').innerHTML = TABS.map(([k, t], i) => `<button data-t="${k}" class="${i ? '' : 'on'}">${k !== 'cfg' ? (i + 1) + ' ' : ''}${esc(t)}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => goTab(b.dataset.t));
@@ -320,7 +343,7 @@ function lists() {
 function goTab(t) {
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
   document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
-  if (t === 'out') renderOut(); window.scrollTo(0, 0);
+  if (t === 'out') renderOut(); if (t === 'dev' && hasBait()) renderDev(); window.scrollTo(0, 0);
 }
 function navRow(t) { const i = TABS.findIndex(x => x[0] === t); const p = TABS[i - 1], n = TABS[i + 1]; return `<div class="row" style="margin-top:8px">${p ? `<button class="btn" data-go="${p[0]}">← ย้อนกลับ</button>` : ''}${n && n[0] !== 'cfg' ? `<button class="btn pri" data-go="${n[0]}">ถัดไป: ${esc(n[1])} →</button>` : ''}</div>`; }
 function bindNav(el) { el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goTab(b.dataset.go)); }
@@ -348,12 +371,27 @@ function renderInsp() {
 }
 function renderDev() {
   const r = cur(), el = $('#t-dev');
+  if (hasBait()) syncBaitDev(r);
   el.innerHTML = card('ผลตรวจอุปกรณ์เฝ้าระวัง', 'ดึงรายการจากเดือนก่อนมาให้ (ค่าตัวเลขเริ่มที่ 0) · จุดที่พบกิจกรรม = จำนวนกล่อง/จุดที่มีร่องรอย', 'edDev') + navRow('dev');
   tableEd($('#edDev'), r.dev, [{ k: 'type', h: 'อุปกรณ์', w: 200 }, { k: 'area', h: 'พื้นที่', w: 160, list: 'dlArea' }, { k: 'total', h: 'จำนวนจุด', t: 'number' }, { k: 'active', h: 'จุดที่พบ', t: 'number' }, { k: 'count', h: 'จำนวนที่จับได้', t: 'number' }, { k: 'note', h: 'หมายเหตุ', t: 'area', w: 160 }],
     () => ({ type: '', area: '', total: 0, active: 0, count: 0, note: '' }), { onEdit: (x, k) => { if (k === 'active' && +x.active > +x.total) toast('จุดที่พบมากกว่าจำนวนจุดทั้งหมด'); } });
   bindNav(el);
 }
 let appsT = null;
+function renderBait() {
+  const el = $('#t-bait'); if (!el) return; const r = cur(), cap = +cfg.bait.cap || 2;
+  el.innerHTML = `<div class="card"><h2>บันทึกผลกล่องเหยื่อพิษกำจัดหนู ${r.bait.length} กล่อง</h2><p class="hint">กล่องละ ${cap} ก้อน · ใส่จำนวนก้อนที่ถูกกัดแทะ ระบบตั้งสถานะ "กัดแทะ" ให้เอง · ผลรวมจะไปอัปเดตตารางอุปกรณ์เฝ้าระวังให้อัตโนมัติ</p>
+  <div class="row" style="margin-bottom:8px"><button class="btn sm" id="bAllOk">ตั้งทุกกล่องเป็น "ปกติ" (0 ก้อน)</button><span class="hint" id="bSum"></span></div>
+  <div class="edw"><table class="ed"><tr><th>#</th><th>จุดวางกล่อง</th><th>สถานะ</th><th>กัดแทะ (ก้อน)</th><th>เปลี่ยนเหยื่อ</th><th>หมายเหตุ</th></tr>
+  ${r.bait.map((x, i) => `<tr><td class="ro">${i + 1}</td><td class="ro" style="color:var(--ink);font-size:14px">${esc(cfg.bait.st[i])}</td><td><select data-b="${i}" data-k="s">${Object.entries(BS).map(([v, t]) => `<option value="${v}" ${x.s === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td>
+  <td><input type="number" min="0" max="${cap}" data-b="${i}" data-k="n" value="${x.n}" class="num"></td><td style="text-align:center"><input type="checkbox" data-b="${i}" data-k="rep" ${x.rep ? 'checked' : ''} style="width:auto"></td><td><input data-b="${i}" data-k="rem" value="${esc(x.rem)}"></td></tr>`).join('')}</table></div></div>` + navRow('bait');
+  const upd = () => { syncBaitDev(r); const b = baitStat(r); $('#bSum').textContent = `พบกัดแทะ ${b.act}/${b.tot} กล่อง · ${b.blocks} ก้อน (${b.pct}%)`; };
+  el.querySelectorAll('[data-b]').forEach(e => { e[e.tagName === 'SELECT' || e.type === 'checkbox' ? 'onchange' : 'oninput'] = () => { const x = r.bait[+e.dataset.b], k = e.dataset.k;
+    if (k === 'n') { x.n = Math.max(0, Math.min(cap, Math.round(+e.value || 0))); if (x.n && x.s === 'ok') { x.s = 'gnaw'; e.closest('tr').querySelector('select').value = 'gnaw'; } if (!x.n && x.s === 'gnaw') { x.s = 'ok'; e.closest('tr').querySelector('select').value = 'ok'; } if (+e.value > cap) { e.value = cap; toast('สูงสุด ' + cap + ' ก้อนต่อกล่อง'); } }
+    else if (k === 'rep') x.rep = e.checked ? 1 : ''; else x[k] = e.value; upd(); markDirty(); }; });
+  $('#bAllOk').onclick = () => { r.bait.forEach(x => { x.s = 'ok'; x.n = 0; }); markDirty(); renderBait(); renderDev(); };
+  upd(); bindNav(el);
+}
 function renderApps() {
   const r = cur(), el = $('#t-apps');
   el.innerHTML = card('บันทึกการใช้สารเคมี (ต้องบันทึกทุกครั้ง)', `เลือกสารจากทะเบียน ระบบเติมสารออกฤทธิ์/ทะเบียน/ประเภท LEED ให้ · สาร Non least-toxic ต้องแจ้งผู้ใช้อาคาร ≥ ${cfg.notifyBefore} ชม. ก่อนใช้ (ฉุกเฉินแจ้งภายใน ${cfg.emergencyHours} ชม. หลังใช้) · ไม่มีการใช้สาร = ไม่ต้องเพิ่มแถว`, 'edApps') + navRow('apps');
@@ -410,6 +448,7 @@ function issues() {
   if (s.cmpOpen) o.push(['warn', `ข้อร้องเรียนยังไม่ปิด ${s.cmpOpen} รายการ`]);
   if (s.actOpen) o.push(['warn', `มาตรการป้องกันยังค้าง ${s.actOpen} รายการ (จะยกไปเดือนหน้า)`]);
   if (r.dev.some(d => +d.active > +d.total)) o.push(['bad', 'อุปกรณ์บางรายการ จุดที่พบ > จำนวนจุด']);
+  const bs = baitStat(r); if (bs && bs.issue) o.push(['warn', `กล่องเหยื่อชำรุด/เข้าตรวจไม่ได้ ${bs.issue} กล่อง`]);
   if (!r.photos.length) o.push(['warn', 'ยังไม่มีรูปภาพ']);
   if (!o.some(x => x[0] === 'bad')) o.unshift(['ok', 'ข้อมูลครบตามข้อกำหนด LEED IPM']);
   return o;
@@ -490,9 +529,11 @@ function renderCfg() {
   ${inp('notifyBefore', 'แจ้งล่วงหน้าอย่างน้อย (ชม.)', 'number')}${inp('notifyAfter', 'ติดประกาศหลังใช้สาร (ชม.)', 'number')}${inp('emergencyHours', 'กรณีฉุกเฉิน แจ้งภายใน (ชม.)', 'number')}${inp('notifyMethod', 'วิธีแจ้งเตือน')}</div></div>
   <div class="card"><h2>ทะเบียนสารเคมีที่อนุมัติ</h2><p class="hint">Least-toxic = เหยื่อในกล่อง/ภาชนะปิด, เจลหยอดรอยแยก, กับดัก · Non least-toxic = ฉีดพ่น พ่นหมอก รมยา (ต้องแจ้งเตือน) · พิมพ์ชื่อสารเพื่อดึงจากทะเบียนบริษัท</p><div id="edChem"></div></div>
   <div class="card"><h2>รายชื่อพื้นที่ตรวจ (บรรทัดละ 1 พื้นที่)</h2><textarea id="cfAreas" rows="8" style="width:100%;font:inherit">${esc((cfg.areas || []).join('\n'))}</textarea>
+  <h2 style="margin-top:14px">กล่องเหยื่อพิษกำจัดหนู (บรรทัดละ 1 กล่อง · เว้นว่าง = ไม่ใช้แท็บนี้)</h2><textarea id="cfBait" rows="8" style="width:100%;font:inherit">${esc(((cfg.bait || {}).st || []).join('\n'))}</textarea>
+  <label class="f" style="max-width:220px">จำนวนก้อนต่อกล่อง<input id="cfCap" type="number" min="1" value="${(cfg.bait || {}).cap || 2}"></label>
   <h2 style="margin-top:14px">รายชื่อช่าง (บรรทัดละ 1 คน)</h2><textarea id="cfTechs" rows="4" style="width:100%;font:inherit">${esc((cfg.techs || []).join('\n'))}</textarea>
   <p class="hint">พื้นที่ใหม่จะมีผลกับเดือนที่ยังไม่เริ่มทำ (เดือนที่ทำแล้วแก้ในแท็บตรวจพื้นที่)</p></div>
-  <div class="card"><h2>หน้าที่แสดงในรายงาน</h2><div class="row">${[['insp', 'การตรวจพื้นที่'], ['dev', 'อุปกรณ์เฝ้าระวัง'], ['layout', 'แผนผัง (Layout)'], ['acts', 'มาตรการป้องกัน'], ['cmp', 'ข้อร้องเรียน'], ['chem', 'ทะเบียนสารเคมี']].map(([k, t]) => `<label><input type="checkbox" data-off="${k}" ${off[k] ? '' : 'checked'}> ${t}</label>`).join(' ')}</div>
+  <div class="card"><h2>หน้าที่แสดงในรายงาน</h2><div class="row">${[['insp', 'การตรวจพื้นที่'], ['dev', 'อุปกรณ์เฝ้าระวัง'], ['bait', 'กล่องเหยื่อหนู'], ['layout', 'แผนผัง (Layout)'], ['acts', 'มาตรการป้องกัน'], ['cmp', 'ข้อร้องเรียน'], ['chem', 'ทะเบียนสารเคมี']].map(([k, t]) => `<label><input type="checkbox" data-off="${k}" ${off[k] ? '' : 'checked'}> ${t}</label>`).join(' ')}</div>
   <p class="hint">หน้าปก สรุปผล/ตรวจสอบ LEED บันทึกการใช้สาร และหน้ารับรอง แสดงเสมอ (เป็นข้อกำหนดหลักของ LEED)</p></div>
   <div class="card"><h2>แผนผัง (Layout) ตำแหน่งจุดวางอุปกรณ์</h2><p class="hint">อัปโหลดรูปแผนผังได้หลายแผ่น (เช่น แยกชั้น) · 1 แผ่นต่อ 1 หน้า ต่อจากหน้าอุปกรณ์เฝ้าระวัง · ไฟล์ PDF ให้แปลงเป็นรูปก่อน (JPG/PNG)</p>
   <div class="phs" id="lays">${(cfg.layouts || []).map((l, i) => `<div class="ph"><img src="${esc(imgURL(l.id))}" style="object-fit:contain;background:#fff"><input data-lay="${i}" value="${esc(l.label || '')}" placeholder="ชื่อแผนผัง เช่น Location Plan ชั้น 1">
@@ -521,8 +562,8 @@ function renderCfg() {
     try {
       el.querySelectorAll('[data-c]').forEach(e => { let v = e.value; if (e.type === 'number') v = +v; if (e.dataset.c === 'contracts') v = v.split(',').map(s => s.trim()).filter(Boolean); cfg[e.dataset.c] = v; });
       cfg.areas = $('#cfAreas').value.split('\n').map(s => s.trim()).filter(Boolean); cfg.techs = $('#cfTechs').value.split('\n').map(s => s.trim()).filter(Boolean);
-      cfg.chems = chems.filter(c => c.name.trim()); cfg.layouts = lays; cfg.off = {}; el.querySelectorAll('[data-off]').forEach(c => { if (!c.checked) cfg.off[c.dataset.off] = true; });
-      await saveCfg(); $('#cfgMsg').textContent = 'บันทึกแล้ว ✓'; renderAll(); goTab('cfg');
+      cfg.chems = chems.filter(c => c.name.trim()); cfg.layouts = lays; const hadBait = hasBait(); cfg.bait = { st: $('#cfBait').value.split('\n').map(x => x.trim()).filter(Boolean), cap: Math.max(1, +$('#cfCap').value || 2) }; cfg.off = {}; el.querySelectorAll('[data-off]').forEach(c => { if (!c.checked) cfg.off[c.dataset.off] = true; });
+      await saveCfg(); if (hadBait !== hasBait()) { location.reload(); return; } $('#cfgMsg').textContent = 'บันทึกแล้ว ✓'; renderAll(); goTab('cfg');
     } catch (e) { $('#cfgMsg').textContent = 'บันทึกไม่สำเร็จ: ' + e.message; }
   };
 }
@@ -541,7 +582,7 @@ function labelMonths() {
 }
 function renderAll() {
   $('#selYear').value = Y; $('#selMonth').value = M; lists();
-  if (!isClient()) { renderInfo(); renderInsp(); renderDev(); renderApps(); renderActs(); renderCmp(); renderPhotos(); renderCfg(); }
+  if (!isClient()) { renderInfo(); renderInsp(); renderDev(); renderBait(); renderApps(); renderActs(); renderCmp(); renderPhotos(); renderCfg(); }
   renderOut(); labelMonths();
 }
 function applyRole() {
@@ -551,12 +592,12 @@ function applyRole() {
   $('#btnHome').style.display = 'none';
 }
 (async function boot() {
-  buildShell();
   const now = new Date(); Y = now.getFullYear(); M = now.getMonth() + 1;
   const km = (location.search + location.hash).match(/[?#&]k=([A-Za-z0-9_-]+)/);
   setStatus('กำลังเชื่อมต่อ…');
   try { if (km) { const w = await rpc('lad_c_bootstrap', { k: km[1] }); if (w.site !== SITE) throw new Error('ลิงก์นี้ไม่ใช่ของลูกค้ารายนี้'); KEY = km[1]; ROLE = 'client'; } } catch (e) { toast(e.message); }
   try { await loadCfg(); await loadReports(); } catch (e) { setStatus('โหลดข้อมูลไม่สำเร็จ'); toast(e.message); }
+  buildShell();
   const ks = Object.keys(reports).sort(); const last = ks[ks.length - 1];
   if (isClient() && last) [Y, M] = last.split('-').map(Number);
   buildSelectors(); renderAll(); applyRole(); await loadStatus();

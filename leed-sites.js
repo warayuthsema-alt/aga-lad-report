@@ -22,7 +22,7 @@ const LEED_COMMON = {
   coordinator: '', coordinatorTitle: 'ผู้ประสานงาน IPM ของอาคาร / Building IPM Coordinator',
   notifyBefore: 72, notifyAfter: 24, emergencyHours: 24, yearStart: 1, svcTime: '',
   notifyMethod: 'ประกาศที่บอร์ด/ลิฟต์ และอีเมลถึงผู้เช่า / Notice board, lift lobby & e-mail to tenants',
-  layouts: [], techs: [], areas: LEED_AREAS_DEF, devices: LEED_DEV_DEF, chems: LEED_CHEM_DEF
+  bait: { st: [], cap: 2 }, layouts: [], techs: [], areas: LEED_AREAS_DEF, devices: LEED_DEV_DEF, chems: LEED_CHEM_DEF
 };
 const LEED_SITES = {
   'leed-rasa': Object.assign({}, LEED_COMMON, {
@@ -35,6 +35,7 @@ const LEED_SITES = {
     client: 'AIA Connect Ratchada', clientEN: 'AIA Connect Ratchada', building: 'อาคาร AIA Connect รัชดา / AIA Connect Ratchada',
     contracts: [], pests: 'มด แมลงสาบ หนู / Ant, Cockroach, Rodent',
     devices: [{ type: 'กล่องเหยื่อพิษกำจัดหนู / Rodent bait station (จุดที่ 1–40)', area: 'รอบอาคาร / Building perimeter', total: 40 }],
+    bait: { st: Array.from({ length: 40 }, (_, i) => 'จุดที่ ' + (i + 1) + ' / Station ' + (i + 1)), cap: 2 },
     layouts: [{ id: 'img/aia-layout.jpg', label: 'แผนผังตำแหน่งกล่องเหยื่อพิษกำจัดหนู / Rodent Bait Station Location Plan', o: 'L' }]
   })
 };
