@@ -1,0 +1,56 @@
+/* รายงาน LEED IPM — ใช้ร่วมกับ qc.css */
+.edw{overflow-x:auto;margin:6px 0 10px}
+table.ed{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+table.ed th{background:#eef2f6;color:#344054;font-weight:700;text-align:left;padding:6px;border:1px solid var(--line);font-size:13px;white-space:nowrap}
+table.ed td{border:1px solid var(--line);padding:3px;vertical-align:top}
+table.ed td input,table.ed td select,table.ed td textarea{width:100%;border:0;padding:5px;font:inherit;font-size:14px;background:transparent;color:var(--ink);min-width:70px}
+table.ed td textarea{min-height:36px;resize:vertical}
+table.ed td input:focus,table.ed td select:focus,table.ed td textarea:focus{outline:2px solid #9bc7b0;background:#f6fbf8}
+table.ed td.x{width:34px;text-align:center}
+table.ed td.x button{border:0;background:none;color:#d92d20;cursor:pointer;font-size:16px}
+table.ed td.ro{color:var(--mut);font-size:13px;padding:6px}
+.pill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700}
+.pill.ok{background:#e3f4ea;color:#16794a}.pill.bad{background:#fde7e5;color:#b42318}.pill.mid{background:#fff4e0;color:#b54708}
+.phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.phs .ph{border:1px solid var(--line);border-radius:8px;padding:6px;background:#fafbfc}
+.phs .ph img{width:100%;height:120px;object-fit:cover;border-radius:5px;display:block}
+.phs .ph input{width:100%;margin-top:5px;border:1px solid var(--line);border-radius:5px;padding:4px;font:inherit;font-size:13px}
+.phs .ph .row{justify-content:space-between;margin-top:4px}
+
+/* ── หน้ารายงาน ── */
+.pg.lp{font-family:'Sarabun',sans-serif;font-size:12.5px;line-height:1.35}
+.lp .hd{position:absolute;left:34px;right:34px;top:26px;display:flex;gap:14px;align-items:center;border-bottom:3px solid #02472f;padding-bottom:8px}
+.lp .hd img{height:44px}
+.lp .hd>div:nth-child(2){flex:1;min-width:0}
+.lp .hd .t1{font-size:17px;font-weight:700;color:#02472f}
+.lp .hd .t2{font-size:12px;color:#444}
+.lp .hd .rt{margin-left:auto;flex:none;text-align:right;font-size:11.5px;color:#333}
+.lp .hd .lb{display:inline-block;background:#02472f;color:#fff;font-weight:700;border-radius:4px;padding:1px 7px;font-size:11px;margin-bottom:3px}
+.lp .bd{position:absolute;left:34px;right:34px;top:100px;bottom:48px;overflow:hidden}
+.lp .ft{position:absolute;left:34px;right:34px;bottom:18px;border-top:1px solid #bbb;padding-top:5px;font-size:10px;color:#666;display:flex;justify-content:space-between}
+.lp h3{font-size:14.5px;margin:10px 0 6px;color:#02472f}
+.lp h3 small{font-weight:400;color:#555;font-size:12px}
+.lp table.t{border-collapse:collapse;width:100%;font-size:11.5px}
+.lp table.t th{background:#02472f;color:#fff;border:1px solid #02472f;padding:4px 5px;font-weight:700;line-height:1.2;vertical-align:middle}
+.lp table.t th small{display:block;font-weight:400;opacity:.85;font-size:10px}
+.lp table.t td{border:1px solid #9aa4b2;padding:3px 5px;vertical-align:top}
+.lp table.t tr:nth-child(even) td{background:#f4f7f5}
+.lp table.t td.c{text-align:center}
+.lp table.kv{width:100%}
+.lp table.kv td{border:1px solid #9aa4b2;padding:4px 7px}
+.lp table.kv td:first-child{background:#eef3f0;font-weight:700;width:34%}
+.lp .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}
+.lp .tile{border:1px solid #b8c4bd;border-radius:6px;padding:6px 8px;text-align:center}
+.lp .tile b{display:block;font-size:22px;color:#02472f;line-height:1.1}
+.lp .tile span{font-size:10.5px;color:#444;line-height:1.2;display:block}
+.lp .ok{color:#16794a;font-weight:700}.lp .bad{color:#c0141c;font-weight:700}.lp .mid{color:#b54708;font-weight:700}
+.lp .note{background:#f4f7f5;border-left:4px solid #02472f;padding:6px 9px;margin:6px 0;white-space:pre-wrap}
+.lp .empty{border:1px dashed #9aa4b2;padding:14px;text-align:center;color:#555;margin:6px 0}
+.lp .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lp .pgrid .ph{border:1px solid #b8c4bd;padding:4px;height:286px;display:flex;flex-direction:column}
+.lp .pgrid .ph div.im{flex:1;background-size:contain;background-position:center;background-repeat:no-repeat;background-color:#f3f3f3}
+.lp .pgrid .ph p{margin:4px 0 0;font-size:11px;text-align:center;min-height:15px}
+.lp .sg{width:100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:40px 0 0;font-size:12.5px;text-align:center}
+.lp .sg .ln{border-bottom:1px dotted #333;height:56px;display:flex;align-items:flex-end;justify-content:center}
+.lp .sg .ln img{max-height:52px}
+.lp .def{font-size:10.5px;color:#333}
