@@ -86,6 +86,8 @@ input:focus,textarea:focus{border-color:var(--g);box-shadow:0 0 0 3px #a3d7bc88}
 .card.fresh{animation:fresh 2.4s ease-out}
 @keyframes fresh{0%{border-color:var(--o);box-shadow:0 0 0 4px #ff720633}}
 .card.star{border-color:var(--y);box-shadow:inset 5px 0 0 var(--y)}
+.card.next{border-color:var(--o);box-shadow:inset 5px 0 0 var(--o)}
+.card .qno{font-weight:700;color:var(--o)}
 .card .txt{font-size:18px;line-height:1.45;background:none;border:0;padding:0;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
 .card .meta{font-size:13px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap}
 .card .meta b{color:var(--ink);font-weight:600}
@@ -119,6 +121,16 @@ body.p-screen{height:100vh;overflow:hidden}
 #screen .idle h1{font-size:clamp(28px,4.4vw,84px)}
 #screen .idle h1 b{color:var(--g)}
 #screen .idle p{font-size:clamp(16px,1.9vw,36px);color:var(--mute);margin:1.4vw 0 0}
+#screen .nextq{margin-top:2.4vw;padding-top:1.4vw;border-top:2px solid var(--line);font-size:clamp(14px,1.7vw,32px)}
+#screen .nextq .nk{font-weight:700;color:var(--o);margin-bottom:.5vw;font-size:.85em}
+#screen .nextq ol{margin:0;padding-left:1.4em;display:grid;gap:.5vw}
+#screen .nextq li{line-height:1.35}
+#screen .nextq li span,#screen .ql .who{color:var(--g)}
+#screen .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#screen .ql{margin:0;padding-left:1.3em;display:grid;gap:1.8vw}
+#screen .ql li{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+#screen .ql li::marker{color:var(--o)}
+#screen .ql .who{margin-top:.3vw;font-size:.55em;font-weight:500}
 #screen .foot{display:flex;justify-content:space-between;font-size:clamp(11px,1vw,18px)}
 .fade{animation:fade .6s ease-out}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}}
@@ -377,7 +389,7 @@ window.QA_CFG = window.QA_CFG || {
 
   /* ---------- หน้าพิธีกร ---------- */
   function mc() {
-    const TABS = [['new', 'ใหม่'], ['star', 'คัดไว้'], ['asked', 'ถามแล้ว'], ['hidden', 'ซ่อน']];
+    const TABS = [['new', 'ใหม่'], ['star', 'คัดไว้'], ['next', 'คิวขึ้นจอ'], ['asked', 'ถามแล้ว'], ['hidden', 'ซ่อน']];
     const PKEY = 'pin_' + HALL;
     let pin = store(PKEY) || (mock ? mock.demoPin(HALL) : '');
     let tab = 'new', items = [], ver = '', seen = null, bigId = null, busy = false, fails = 0, soundOn = false, audio = null, timers = [];
@@ -405,8 +417,9 @@ window.QA_CFG = window.QA_CFG || {
     };
     const btn = (label, id, st, cls) => '<button class="btn sm ' + (cls || '') + '" type="button" data-id="' + esc(id) + '" data-st="' + st + '">' + label + '</button>';
     const actions = (q) => ({
-      new: btn('คัดไว้', q.id, 'star', 'y') + btn('ขึ้นจอ / ถามเลย', q.id, 'onscreen') + btn('ซ่อน', q.id, 'hidden', 'ghost'),
-      star: btn('ขึ้นจอ / ถามเลย', q.id, 'onscreen') + btn('ถามแล้ว', q.id, 'asked', 'ghost') + btn('ยกเลิกคัด', q.id, 'new', 'ghost'),
+      new: btn('คัดไว้', q.id, 'star', 'y') + btn('เข้าคิวขึ้นจอ', q.id, 'next', 'y') + btn('ขึ้นจอ / ถามเลย', q.id, 'onscreen') + btn('ซ่อน', q.id, 'hidden', 'ghost'),
+      star: btn('เข้าคิวขึ้นจอ', q.id, 'next', 'y') + btn('ขึ้นจอ / ถามเลย', q.id, 'onscreen') + btn('ถามแล้ว', q.id, 'asked', 'ghost') + btn('ยกเลิกคัด', q.id, 'new', 'ghost'),
+      next: btn('ขึ้นจอ / ถามเลย', q.id, 'onscreen') + btn('ออกจากคิว', q.id, 'star', 'ghost'),
       asked: btn('ขึ้นจออีกครั้ง', q.id, 'onscreen', 'ghost') + btn('กลับไปคัดไว้', q.id, 'star', 'ghost'),
       hidden: btn('คืนกลับ', q.id, 'new', 'ghost')
     })[q.status] || '';
@@ -414,20 +427,24 @@ window.QA_CFG = window.QA_CFG || {
     let hallName = HALL.toUpperCase();
 
     function render() {
-      const c = { new: 0, star: 0, asked: 0, hidden: 0 };
+      const c = { new: 0, star: 0, next: 0, asked: 0, hidden: 0 };
       items.forEach((q) => { if (q.status in c) c[q.status]++; });
       $('mTabs').innerHTML = TABS.map(([k, l]) => '<button type="button" role="tab" data-tab="' + k + '" aria-selected="' + (k === tab) + '">' + l + '<span>' + c[k] + '</span></button>').join('');
       const on = items.find((q) => q.status === 'onscreen');
-      $('mOnair').classList.toggle('hide', !on);
-      if (on) $('mOnair').innerHTML = '<div class="k"><i></i>กำลังขึ้นจอ</div><p>' + esc(on.text) + '</p><div>จาก ' + who(on) + '</div><div class="acts">' +
-        btn('ถามแล้ว · เอาลงจอ', on.id, 'asked') + btn('เอาลงจอ เก็บไว้ถามทีหลัง', on.id, 'star', 'ghost') +
+      const queue = items.filter((q) => q.status === 'next').sort((a, b) => a.u - b.u);
+      $('mOnair').classList.toggle('hide', !on && !queue.length);
+      if (on) $('mOnair').innerHTML = '<div class="k"><i></i>กำลังขึ้นจอ' + (queue.length ? ' · คิวถัดไป ' + queue.length + ' ข้อ' : '') + '</div><p>' + esc(on.text) + '</p><div>จาก ' + who(on) + '</div><div class="acts">' +
+        (queue.length ? btn('ขึ้นจอคำถามถัดไป', queue[0].id, 'onscreen') : '') +
+        btn('ถามแล้ว · เอาลงจอ', on.id, 'asked', queue.length ? 'ghost' : '') + btn('เอาลงจอ เก็บไว้ถามทีหลัง', on.id, 'star', 'ghost') +
         '<button class="btn sm ghost" type="button" data-big="' + esc(on.id) + '">อ่านตัวใหญ่</button></div>';
-      const list = items.filter((q) => q.status === tab).sort((a, b) => tab === 'new' ? b.t - a.t : tab === 'star' ? a.u - b.u : b.u - a.u);
-      $('mList').innerHTML = list.length ? list.map((q) => '<article class="card' + (q.status === 'star' ? ' star' : '') + (fresh.has(q.id) ? ' fresh' : '') + '">' +
+      else if (queue.length) $('mOnair').innerHTML = '<div class="k"><i></i>จอใหญ่กำลังแสดงคิวคำถามถัดไป ' + queue.length + ' ข้อ</div><p>' + esc(queue[0].text) + '</p><div>จาก ' + who(queue[0]) + '</div><div class="acts">' +
+        btn('ขึ้นจอข้อแรก / ถามเลย', queue[0].id, 'onscreen') + '<button class="btn sm ghost" type="button" data-tab="next">ดูคิวทั้งหมด</button></div>';
+      const list = items.filter((q) => q.status === tab).sort((a, b) => tab === 'new' ? b.t - a.t : (tab === 'star' || tab === 'next') ? a.u - b.u : b.u - a.u);
+      $('mList').innerHTML = list.length ? list.map((q, i) => '<article class="card' + (q.status === 'star' ? ' star' : q.status === 'next' ? ' next' : '') + (fresh.has(q.id) ? ' fresh' : '') + '">' +
         '<button class="txt" type="button" data-big="' + esc(q.id) + '" title="แตะเพื่ออ่านตัวใหญ่">' + esc(q.text) + '</button>' +
-        '<div class="meta"><b>' + who(q) + '</b><span>' + ago(q.t) + '</span>' + (q.session ? '<span>· ' + esc(q.session) + '</span>' : '') + '</div>' +
+        '<div class="meta">' + (q.status === 'next' ? '<span class="qno">คิวที่ ' + (i + 1) + '</span>' : '') + '<b>' + who(q) + '</b><span>' + ago(q.t) + '</span>' + (q.session ? '<span>· ' + esc(q.session) + '</span>' : '') + '</div>' +
         '<div class="acts">' + actions(q) + '</div></article>').join('')
-        : '<p class="empty">' + { new: 'ยังไม่มีคำถามใหม่ คำถามจะเด้งขึ้นที่นี่เอง', star: 'ยังไม่ได้คัดคำถามไว้', asked: 'ยังไม่มีคำถามที่ถามแล้ว', hidden: 'ไม่มีคำถามที่ซ่อน' }[tab] + '</p>';
+        : '<p class="empty">' + { new: 'ยังไม่มีคำถามใหม่ คำถามจะเด้งขึ้นที่นี่เอง', star: 'ยังไม่ได้คัดคำถามไว้', next: 'ยังไม่มีคำถามในคิว กด เข้าคิวขึ้นจอ ที่คำถาม แล้วจอใหญ่จะแสดงเป็นคำถามถัดไป', asked: 'ยังไม่มีคำถามที่ถามแล้ว', hidden: 'ไม่มีคำถามที่ซ่อน' }[tab] + '</p>';
       fresh.clear();
       document.title = (c.new ? '(' + c.new + ') ' : '') + 'พิธีกร ' + hallName + ' · AGA Conference 2027';
       if (bigId) renderBig();
@@ -439,6 +456,7 @@ window.QA_CFG = window.QA_CFG || {
       $('mBig').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><span class="tl">คำถามจากผู้ฟัง · ' + esc(hallName) + '</span><button class="btn sm ghost" type="button" id="mBigClose">ปิด</button></div>' +
         '<div class="q"><p>' + esc(q.text) + '</p><div>จาก ' + who(q) + '</div></div><div class="acts">' +
         (q.status === 'onscreen' ? btn('ถามแล้ว · เอาลงจอ', q.id, 'asked') : btn('ขึ้นจอ / ถามเลย', q.id, 'onscreen')) +
+        (q.status === 'new' || q.status === 'star' ? btn('เข้าคิวขึ้นจอ', q.id, 'next', 'y') : '') +
         (q.status === 'new' ? btn('คัดไว้', q.id, 'star', 'y') : '') + '</div>';
       $('mBig').classList.remove('hide');
     }
@@ -482,7 +500,7 @@ window.QA_CFG = window.QA_CFG || {
       if (st === 'onscreen') items.forEach((x) => { if (x.status === 'onscreen') { x.status = 'asked'; x.u = Date.now(); } });
       q.status = st; q.u = Date.now();
       render();
-      try { await mcCall('qa_mc_set', { p_id: id, p_status: st }); if (st === 'onscreen') toast('ขึ้นจอแล้ว'); }
+      try { await mcCall('qa_mc_set', { p_id: id, p_status: st }); if (st === 'onscreen') toast('ขึ้นจอแล้ว'); if (st === 'next') toast('เข้าคิวแล้ว จอใหญ่จะแสดงเป็นคำถามถัดไป'); }
       catch (e) { items = before; render(); if (e.pin) return logout(e.message); toast(e.message || 'บันทึกไม่สำเร็จ'); }
       load(true);
     }
@@ -542,12 +560,17 @@ window.QA_CFG = window.QA_CFG || {
       q.style.fontSize = size + 'px';
       while (size > 18 && $('sBody').scrollHeight > $('sBody').clientHeight) { size -= 2; q.style.fontSize = size + 'px'; }
     };
-    const show = (it) => {
-      const k = it ? it.text + '|' + it.name : 'idle';
+    const nm = (x) => x.name ? esc(x.name) : 'ผู้ฟังไม่ระบุชื่อ';
+    const show = (it, queue) => {
+      queue = (queue || []).slice(0, it ? 3 : 4);
+      const k = (it ? it.text + '|' + it.name : 'idle') + '#' + queue.map((x) => x.text + '|' + x.name).join('#');
       if (k === key) return;
       key = k;
       $('sBody').innerHTML = it
-        ? '<div class="fade"><div class="k"><i></i>คำถามจากผู้ฟัง</div><p class="q">' + esc(it.text) + '</p><div class="who">— ' + (it.name ? esc(it.name) : 'ผู้ฟังไม่ระบุชื่อ') + '</div></div>'
+        ? '<div class="fade"><div class="k"><i></i>คำถามจากผู้ฟัง</div><p class="q">' + esc(it.text) + '</p><div class="who">— ' + nm(it) + '</div>' +
+          (queue.length ? '<div class="nextq"><div class="nk">คำถามถัดไป</div><ol>' + queue.map((x) => '<li class="clamp">' + esc(x.text) + ' <span>— ' + nm(x) + '</span></li>').join('') + '</ol></div>' : '') + '</div>'
+        : queue.length
+        ? '<div class="fade"><div class="k"><i></i>คำถามที่จะถามต่อไป</div><ol class="ql q">' + queue.map((x) => '<li>' + esc(x.text) + '<div class="who">— ' + nm(x) + '</div></li>').join('') + '</ol></div>'
         : '<div class="idle fade"><div class="qr">' + idleQr + '</div><div><h1>สแกนเพื่อ<br><b>ส่งคำถาม</b>ถึงวิทยากร</h1><p>พิมพ์คำถามได้จากมือถือ ไม่ต้องลงทะเบียน</p></div></div>';
       fit();
     };
@@ -556,10 +579,10 @@ window.QA_CFG = window.QA_CFG || {
       busy = true;
       try {
         const r = await rpc('qa_screen', { p_hall: HALL, p_since: ver });
-        if (!r.same) { ver = r.v; $('sHall').textContent = r.name; $('sSess').textContent = r.session || ''; show(r.item); }
+        if (!r.same) { ver = r.v; $('sHall').textContent = r.name; $('sSess').textContent = r.session || ''; show(r.item, r.queue); }
       } catch (e) {} finally { busy = false; }
     };
-    loadQr().then(() => { idleQr = qrSvg(link('ask', HALL)); if (key === 'idle') { key = null; show(null); } }).catch(() => {});
+    loadQr().then(() => { idleQr = qrSvg(link('ask', HALL)); if (key === 'idle#') { key = null; show(null); } }).catch(() => {});
     show(null); load();
     setInterval(load, 3000);
     window.addEventListener('resize', fit);
