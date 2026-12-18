@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="logo.png">
-<title>ลงทะเบียนเข้างาน · AGA Conference 2027</title>
+<title>ลงทะเบียนเข้าร่วมงาน · AGA Conference 2027</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -38,6 +38,7 @@ input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px #a3d7bc88}
 .chip.supplier{background:var(--y2);color:#6b5200}
 .chip.speaker{background:var(--mint2);color:var(--g)}
 .chip.walk{background:#ffe7d6;color:#9a4300}
+.chip.day,.chip.guest{background:var(--mint2);color:var(--g)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* หน้าลงทะเบียน */
@@ -59,6 +60,20 @@ input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px #a3d7bc88}
 .stepper{display:flex;align-items:center;gap:10px}
 .stepper button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--g);background:var(--paper);color:var(--g);font-size:22px;font-weight:700;flex:none}
 .stepper input{text-align:center;font-size:20px;font-weight:600;max-width:90px}
+.days2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.days2 button{border:2px solid var(--line);background:var(--paper);border-radius:18px;padding:14px 10px;display:grid;gap:2px;justify-items:center;text-align:center;min-height:96px}
+.days2 button i{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:block;margin-bottom:4px;background:var(--paper)}
+.days2 button b{font-weight:600}
+.days2 button small{color:var(--mute);font-size:13px}
+.days2 button[aria-pressed=true]{border-color:var(--g);background:var(--mint2);box-shadow:0 0 0 3px #a3d7bc88}
+.days2 button[aria-pressed=true] i{background:var(--g);border-color:var(--g);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");background-size:80%;background-position:center;background-repeat:no-repeat}
+.stephint{color:var(--mute);font-size:14px}
+.badge .facts{display:grid;gap:8px;width:100%;max-width:360px;text-align:left;background:#ffffff18;border-radius:16px;padding:12px 16px;margin-top:6px}
+.badge .facts div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.badge .facts span{opacity:.8;font-size:14px;flex:none}
+.badge .facts b{text-align:right;overflow-wrap:anywhere;font-weight:600}
+.donebtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row .m .plate{font-weight:600;color:var(--ink);background:var(--y2);border-radius:6px;padding:0 6px}
 .pick .opts{display:grid;gap:6px;max-height:300px;overflow:auto;margin-top:8px;padding:2px}
 .pick .opts button{border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 14px;text-align:left;display:grid;gap:2px;min-height:52px}
 .pick .opts button b{font-weight:600}
@@ -176,56 +191,48 @@ input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px #a3d7bc88}
 <div id="checkin" hidden>
   <main>
     <div class="top"><img src="logo.png" alt="Advance Group Asia"><div class="blocks"><i></i><i></i><i></i><i></i></div></div>
-    <h1>ลงทะเบียนเข้างาน</h1>
-    <p class="sub">สำหรับซัพพลายเออร์และวิทยากร · Advance Group Asia Conference 2027</p>
-    <span class="day" id="cDay">วันที่ 1</span>
+    <h1>ลงทะเบียนเข้าร่วมงาน</h1>
+    <p class="sub">สำหรับแขกผู้มาร่วมงาน · Advance Group Asia Conference 2027</p>
 
     <section id="cAgain" class="again hide">
-      <p>เคยลงทะเบียนด้วยเครื่องนี้ในชื่อ<br><b id="cAgainName"></b> <small id="cAgainCo"></small></p>
+      <p>เครื่องนี้ลงทะเบียนไว้แล้วในชื่อ<br><b id="cAgainName"></b><br><small id="cAgainSum"></small></p>
       <div class="btns">
-        <button class="btn" id="cAgainGo" type="button">เช็กอินวันนี้ในชื่อนี้</button>
-        <button class="btn ghost" id="cAgainNo" type="button">ลงทะเบียนชื่ออื่น</button>
+        <button class="btn" id="cAgainEdit" type="button">แก้ไขข้อมูล</button>
+        <button class="btn ghost" id="cAgainNo" type="button">ลงทะเบียนให้คนอื่น</button>
       </div>
     </section>
 
     <section id="cForm">
-      <label>ท่านมาในฐานะ</label>
-      <div class="types" role="group" aria-label="ประเภท">
-        <button type="button" data-t="supplier" aria-pressed="true"><i></i>ซัพพลายเออร์</button>
-        <button type="button" data-t="speaker" aria-pressed="false"><i></i>วิทยากร</button>
+      <label>วันที่เข้าร่วม <span>(เลือกได้ทั้ง 2 วัน)</span></label>
+      <div class="days2" role="group" aria-label="วันที่เข้าร่วม">
+        <button type="button" data-go="1" aria-pressed="false"><i></i><b id="cD1">วันที่ 1</b><small id="cD1s"></small></button>
+        <button type="button" data-go="2" aria-pressed="false"><i></i><b id="cD2">วันที่ 2</b><small id="cD2s"></small></button>
       </div>
-      <section id="cPick" class="pick hide">
-        <label for="cFind">เลือกชื่อของท่านจากรายชื่อ</label>
-        <input id="cFind" type="search" autocomplete="off" placeholder="พิมพ์ชื่อหรือบริษัทเพื่อค้นหา">
-        <div class="opts" id="cOpts"></div>
-        <div class="picked hide" id="cPicked"><div><b id="cPickedName"></b><small id="cPickedCo"></small></div><button class="btn sm ghost" type="button" id="cUnpick">เปลี่ยน</button></div>
-        <button class="btn sm ghost hide" type="button" id="cToList" style="margin-top:8px">กลับไปเลือกจากรายชื่อ</button>
-      </section>
-      <p class="editnote hide" id="cEditNote">ตรวจข้อมูลด้านล่าง ถ้าไม่ถูกต้องแก้ไขได้เลย</p>
-      <div id="cFields">
       <label for="cName">ชื่อ-นามสกุล</label>
       <input id="cName" maxlength="80" autocomplete="name" placeholder="เช่น สมชาย ใจดี">
-      <label for="cCo">บริษัท / หน่วยงาน <span id="cCoHint"></span></label>
-      <input id="cCo" maxlength="120" autocomplete="organization" placeholder="ชื่อบริษัท">
-      <label for="cPhone">เบอร์โทร <span id="cPhoneHint"></span></label>
-      <input id="cPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="08x-xxx-xxxx">
-      <div id="cPeopleWrap">
-        <label for="cPeople">มากี่คน <span>(รวมตัวท่าน)</span></label>
-        <div class="stepper">
-          <button type="button" id="cMinus" aria-label="ลด">−</button>
-          <input id="cPeople" inputmode="numeric" value="1" aria-label="จำนวนคน">
-          <button type="button" id="cPlus" aria-label="เพิ่ม">+</button>
-        </div>
+      <label for="cPlate">ทะเบียนรถ <span>(ไม่ได้ขับรถมา เว้นว่างได้)</span></label>
+      <input id="cPlate" maxlength="30" autocomplete="off" autocapitalize="characters" placeholder="เช่น กข 1234 กรุงเทพมหานคร">
+      <label for="cComp">จำนวนผู้ติดตาม <span>(ไม่รวมตัวท่าน)</span></label>
+      <div class="stepper">
+        <button type="button" id="cMinus" aria-label="ลด">−</button>
+        <input id="cComp" inputmode="numeric" value="0" aria-label="จำนวนผู้ติดตาม">
+        <button type="button" id="cPlus" aria-label="เพิ่ม">+</button>
+        <span class="stephint" id="cCompHint">มาคนเดียว</span>
       </div>
-      </div>
+      <label for="cEta">เวลาที่จะถึงโดยประมาณ</label>
+      <select id="cEta"></select>
       <p class="err hide" id="cErr"></p>
-      <button class="btn send" id="cSend" type="button">ลงทะเบียนเข้างาน</button>
+      <button class="btn send" id="cSend" type="button">ลงทะเบียน</button>
+      <p class="editnote">ถ้าลงทะเบียนชื่อเดิมซ้ำ ระบบจะแก้ข้อมูลเดิมให้ ไม่นับซ้ำ</p>
     </section>
 
     <section id="cDone" class="hide">
       <div class="badge" id="cBadge"></div>
-      <p class="donehint">แสดงหน้านี้กับเจ้าหน้าที่ที่ทางเข้าได้เลย</p>
-      <button class="btn ghost" id="cNext" type="button" style="width:100%">ลงทะเบียนคนถัดไป</button>
+      <p class="donehint">วันงานแสดงหน้านี้หรือแจ้งชื่อกับเจ้าหน้าที่ที่ทางเข้าได้เลย</p>
+      <div class="donebtns">
+        <button class="btn ghost" id="cEditMine" type="button">แก้ไขข้อมูล</button>
+        <button class="btn ghost" id="cNext" type="button">ลงทะเบียนให้คนอื่น</button>
+      </div>
     </section>
   </main>
   <footer class="tl">ADVANCE STANDARD FOR ADVANCE LIVING</footer>
@@ -236,7 +243,7 @@ input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px #a3d7bc88}
   <section class="gate hide" id="sGate">
     <img src="logo.png" alt="Advance Group Asia">
     <h1>หน้าเจ้าหน้าที่</h1>
-    <p>ใส่ PIN เพื่อดูรายชื่อซัพพลายเออร์และวิทยากร</p>
+    <p>ใส่ PIN เพื่อดูรายชื่อแขกที่ลงทะเบียน</p>
     <input id="sPin" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="PIN">
     <p class="err hide" id="sPinErr"></p>
     <button class="btn" id="sPinBtn" type="button">เข้าสู่ระบบ</button>
@@ -244,20 +251,20 @@ input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px #a3d7bc88}
   <div id="sApp" class="hide">
     <header><div class="bar">
       <img src="logo.png" alt="Advance Group Asia">
-      <h1>เช็กอินซัพพลายเออร์และวิทยากร</h1>
+      <h1>แขกลงทะเบียนเข้าร่วมงาน</h1>
       <span class="live" id="sLive"><i></i><span id="sLiveTxt">อัปเดตอัตโนมัติ</span></span>
       <button class="btn sm ghost" id="sTools" type="button">เครื่องมือ</button>
       <a class="btn sm ghost" id="sQr" target="_blank" rel="noopener">แผ่น QR</a>
     </div></header>
     <main>
       <div class="days">
-        <span>ลงทะเบียนตอนนี้นับเป็น</span>
+        <span>วันงาน</span>
         <div class="seg" id="sDays"><button type="button" data-day="1">วันที่ 1</button><button type="button" data-day="2">วันที่ 2</button></div>
         <small id="sDayHint"></small>
       </div>
       <div class="stats" id="sStats"></div>
       <div class="tools">
-        <input id="sQ" type="search" placeholder="ค้นหาชื่อ บริษัท หรือเบอร์โทร" aria-label="ค้นหา">
+        <input id="sQ" type="search" placeholder="ค้นหาชื่อ หรือทะเบียนรถ" aria-label="ค้นหา">
         <button class="btn sm" id="sAdd" type="button">+ เพิ่มรายชื่อ</button>
       </div>
       <div class="filters" id="sFilters"></div>
@@ -268,17 +275,18 @@ input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px #a3d7bc88}
   <div class="modal hide" id="sModal">
     <form id="sForm" novalidate>
       <h2 id="fTitle">เพิ่มรายชื่อ</h2>
-      <label>ประเภท
-        <select id="fType"><option value="supplier">ซัพพลายเออร์</option><option value="speaker">วิทยากร</option></select>
-      </label>
       <label>ชื่อ-นามสกุล<input id="fName" maxlength="80"></label>
-      <label>บริษัท / หน่วยงาน<input id="fCo" maxlength="120"></label>
       <div class="two">
-        <label>เบอร์โทร<input id="fPhone" type="tel" maxlength="20"></label>
-        <label>จำนวนคน<input id="fPeople" inputmode="numeric" value="1"></label>
+        <label class="chk"><input type="checkbox" id="fGo1"> <span id="fGo1L">วันที่ 1</span></label>
+        <label class="chk"><input type="checkbox" id="fGo2"> <span id="fGo2L">วันที่ 2</span></label>
       </div>
-      <label>หมายเหตุ (บูธ/หัวข้อ)<input id="fNote" maxlength="120"></label>
-      <label class="chk" id="fNowWrap"><input type="checkbox" id="fNow" checked> เช็กอินให้เลยตอนนี้</label>
+      <label>ทะเบียนรถ<input id="fPlate" maxlength="30" placeholder="เว้นว่างถ้าไม่มีรถ"></label>
+      <div class="two">
+        <label>ผู้ติดตาม (คน)<input id="fComp" inputmode="numeric" value="0"></label>
+        <label>เวลาที่จะถึง<select id="fEta"></select></label>
+      </div>
+      <label>หมายเหตุ<input id="fNote" maxlength="120"></label>
+      <label class="chk" id="fNowWrap"><input type="checkbox" id="fNow"> บันทึกว่ามาถึงแล้วตอนนี้</label>
       <p class="err hide" id="fErr"></p>
       <div class="acts"><button class="btn sm ghost del hide" type="button" id="fDel">ลบรายชื่อนี้</button><button class="btn sm ghost" type="button" id="fCancel">ยกเลิก</button><button class="btn sm" type="submit" id="fSave">บันทึก</button></div>
     </form>
@@ -288,22 +296,22 @@ input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px #a3d7bc88}
       <h2>เครื่องมือ</h2>
       <div class="sec">
         <h3>วันงาน</h3>
-        <p>ใส่วันที่ 2 ไว้ ระบบจะนับเป็นวันที่ 2 ให้เองเมื่อถึงวันนั้น หรือกดเลือกวันด้านบนของหน้าเพื่อกำหนดเอง</p>
+        <p>ใช้เป็นชื่อวันในหน้าลงทะเบียน และระบบจะสลับเป็นวันที่ 2 ให้เองเมื่อถึงวันนั้น หรือกดเลือกวันด้านบนของหน้าเพื่อกำหนดเอง</p>
         <div class="two"><label>วันที่ 1<input id="tD1" type="date"></label><label>วันที่ 2<input id="tD2" type="date"></label></div>
         <div class="row2"><button class="btn sm" type="button" id="tSaveDates">บันทึกวันที่และให้ระบบเลือกวันเอง</button></div>
         <p class="ok hide" id="tDatesOk"></p>
       </div>
       <div class="sec">
         <h3>นำเข้ารายชื่อล่วงหน้า</h3>
-        <p>คัดลอกจาก Excel หรือ Google Sheet มาวาง เรียงคอลัมน์ ประเภท, ชื่อ-นามสกุล, บริษัท/หน่วยงาน, เบอร์โทร, หมายเหตุ (บูธ/หัวข้อ), จำนวนคน ประเภทใส่ ซัพพลายเออร์ หรือ วิทยากร ชื่อที่มีอยู่แล้วจะข้ามไป</p>
-        <textarea id="tImp" placeholder="ซัพพลายเออร์&#9;สมชาย ใจดี&#9;บริษัท ตัวอย่าง จำกัด&#9;0812345678&#9;บูธ A1&#9;2"></textarea>
+        <p>คัดลอกจาก Excel หรือ Google Sheet มาวาง เรียงคอลัมน์ ชื่อ-นามสกุล, ทะเบียนรถ, ผู้ติดตาม, เวลาที่จะถึง, วันที่เข้าร่วม (ใส่ 1, 2 หรือ ทั้งสองวัน เว้นว่างนับเป็นทั้งสองวัน) ชื่อที่มีอยู่แล้วจะข้ามไป</p>
+        <textarea id="tImp" placeholder="สมชาย ใจดี&#9;กข 1234 กทม&#9;2&#9;08:30&#9;ทั้งสองวัน"></textarea>
         <div class="row2"><button class="btn sm" type="button" id="tImpGo">นำเข้า</button><span id="tImpPrev" style="font-size:14px;color:var(--mute)"></span></div>
         <p class="ok hide" id="tImpOk"></p>
       </div>
       <div class="sec">
         <h3>ดาวน์โหลดข้อมูล</h3>
         <p>ไฟล์ CSV เปิดใน Excel หรือ Google Sheet ได้</p>
-        <div class="row2"><button class="btn sm ghost" type="button" id="tCsv">รายชื่อและเวลาเข้างาน</button><button class="btn sm ghost" type="button" id="tLog">ประวัติการลงทะเบียน</button></div>
+        <div class="row2"><button class="btn sm ghost" type="button" id="tCsv">รายชื่อแขกและเวลามาถึง</button><button class="btn sm ghost" type="button" id="tLog">ประวัติการลงทะเบียน</button></div>
       </div>
       <p class="err hide" id="tErr"></p>
       <div class="acts"><button class="btn sm ghost" type="button" id="tClose">ปิด</button></div>
@@ -315,15 +323,15 @@ input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px #a3d7bc88}
 <div id="qr" hidden>
   <main>
     <div class="noprint" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
-      <div><h1 style="font-size:28px">QR Code ลงทะเบียนเข้างาน</h1><p style="margin:4px 0 0;color:var(--mute)">วางที่โต๊ะลงทะเบียนหรือทางเข้า ใช้แผ่นเดียวกันได้ทั้ง 2 วัน</p></div>
+      <div><h1 style="font-size:28px">QR Code ลงทะเบียนเข้าร่วมงาน</h1><p style="margin:4px 0 0;color:var(--mute)">ส่งให้แขกก่อนงาน หรือวางที่ทางเข้า ใช้แผ่นเดียวกันได้ทั้ง 2 วัน</p></div>
       <button class="btn" id="qPrint" type="button">ปริ้นต์ / บันทึก PDF</button>
     </div>
     <article class="poster">
       <div class="top"><img src="logo.png" alt="Advance Group Asia"><div class="blocks" style="--b:48px"><i></i><i></i><i></i><i></i></div></div>
-      <div class="who"><span class="chip supplier">ซัพพลายเออร์</span><span class="chip speaker">วิทยากร</span></div>
-      <h2>สแกนเพื่อลงทะเบียนเข้างาน</h2>
+      <div class="who"><span class="chip guest">แขกผู้ร่วมงาน</span></div>
+      <h2>สแกนเพื่อลงทะเบียนเข้าร่วมงาน</h2>
       <div class="code" id="qCode"></div>
-      <p>กรอกชื่อ บริษัท และเบอร์โทร ไม่ถึง 1 นาที ไม่ต้องลงแอป</p>
+      <p>เลือกวัน กรอกชื่อ ทะเบียนรถ ผู้ติดตาม และเวลาที่จะถึง ไม่ถึง 1 นาที ไม่ต้องลงแอป</p>
       <div class="tl">ADVANCE GROUP ASIA CONFERENCE 2027 · ADVANCE STANDARD FOR ADVANCE LIVING</div>
     </article>
     <div class="links noprint">
@@ -347,7 +355,6 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
   const live = !mock && /^https:/.test(CFG.url || '');
   const B = { page: (new URLSearchParams(location.search).get('page') || 'checkin').toLowerCase() };
   const $ = (i) => document.getElementById(i);
-  const TYPE = { supplier: 'ซัพพลายเออร์', speaker: 'วิทยากร' };
 
   const RPC = {
     getInfo: () => ['ci_info', {}],
@@ -401,7 +408,26 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
     setTimeout(() => t.remove(), 2600);
   };
   const hm = (t) => { const d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' น.'; };
-  const chip = (t) => '<span class="chip ' + t + '">' + TYPE[t] + '</span>';
+  const TM = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const TW = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+  const thd = (iso, wd) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return '';
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return (wd ? TW[d.getUTCDay()] + ' ' : '') + (+m[3]) + ' ' + TM[+m[2] - 1] + (wd ? ' ' + (+m[1] + 543) : '');
+  };
+  let DATES = ['', ''];
+  const dayName = (n) => thd(DATES[n - 1]) || ('วันที่ ' + n);
+  const daysTxt = (g) => [g.go1 && dayName(1), g.go2 && dayName(2)].filter(Boolean).join(' และ ');
+  const etaOpts = (blank) => {
+    let h = '<option value="">' + blank + '</option>';
+    for (let m = 360; m <= 1200; m += 15) { const v = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); h += '<option value="' + v + '">' + v + ' น.</option>'; }
+    return h;
+  };
+  const setEta = (sel, v) => {
+    if (v && ![...sel.options].some((o) => o.value === v)) { const o = document.createElement('option'); o.value = v; o.textContent = v + ' น.'; sel.appendChild(o); }
+    sel.value = v || '';
+  };
   const loadQr = () => new Promise((res, rej) => {
     if (window.qrcode) return res();
     const s = document.createElement('script');
@@ -421,174 +447,130 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
   function checkin() {
     let cid = store('cid');
     if (!cid) { cid = Math.random().toString(36).slice(2, 12); store('cid', cid); }
-    let type = 'supplier', me = null, sending = false, list = [], pick = null;
-    try { me = JSON.parse(store('me') || 'null'); } catch (e) { me = null; }
+    let me = null, sending = false;
+    const go = { 1: false, 2: false };
+    try { me = JSON.parse(store('guest') || 'null'); } catch (e) { me = null; }
+    $('cEta').innerHTML = etaOpts('เลือกเวลา');
 
     const err = (m) => { $('cErr').textContent = m || ''; $('cErr').classList.toggle('hide', !m); };
-    const norm = (x) => String(x || '').toLowerCase().replace(/[\s.\-]/g, '');
-    function opts() {
-      const mine = list.filter((g) => g.type === type);
-      $('cPick').classList.toggle('hide', !mine.length);
-      if (!mine.length) { if (pick) unpick(); return; }
-      const nq = norm($('cFind').value);
-      const hit = mine.filter((g) => !nq || norm(g.name + g.company + g.note).indexOf(nq) >= 0)
-        .sort((a, b) => a.name.localeCompare(b.name, 'th'));
-      $('cOpts').innerHTML = (hit.length ? hit.map((g) => '<button type="button" data-pick="' + esc(g.id) + '"><b>' + esc(g.name) + '</b>' +
-        ((g.company || g.note) ? '<small>' + esc([g.company, g.note].filter(Boolean).join(' · ')) + '</small>' : '') + '</button>').join('')
-        : '<p class="none">ไม่พบชื่อที่ค้นหา</p>') +
-        '<button type="button" class="self" data-pick="">ไม่มีชื่อในรายการ กรอกข้อมูลเอง</button>';
-    }
-    function choose(id) {
-      const g = list.find((x) => x.id === id);
-      if (!g) { unpick(); $('cToList').classList.remove('hide'); $('cOpts').classList.add('hide'); $('cFind').classList.add('hide'); $('cFields').classList.remove('hide'); $('cName').focus(); return; }
-      pick = g; $('cToList').classList.add('hide');
-      $('cName').value = g.name; $('cCo').value = g.company || '';
-      $('cPickedName').textContent = g.name; $('cPickedCo').textContent = [g.company, g.note].filter(Boolean).join(' · ');
-      $('cPicked').classList.remove('hide'); $('cOpts').classList.add('hide'); $('cFind').classList.add('hide');
-      $('cFields').classList.remove('hide'); $('cEditNote').classList.remove('hide');
-      $('cPhoneHint').textContent = '(ไม่กรอกก็ได้ ถ้าเคยให้ไว้แล้ว)';
-      err('');
-    }
-    function unpick() {
-      pick = null; $('cToList').classList.add('hide');
-      $('cPicked').classList.add('hide'); $('cOpts').classList.remove('hide'); $('cFind').classList.remove('hide');
-      $('cEditNote').classList.add('hide'); $('cPhoneHint').textContent = '';
-      $('cFields').classList.toggle('hide', !$('cPick').classList.contains('hide') && list.some((g) => g.type === type));
-    }
-    const loadList = () => call('getList').then((r) => { list = r || []; if (!pick) { opts(); unpick(); } }).catch(() => {});
-    const setType = (t) => {
-      type = t;
-      document.querySelectorAll('.types button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
-      $('cPeopleWrap').classList.toggle('hide', t !== 'supplier');
-      $('cCoHint').textContent = t === 'speaker' ? '(ถ้ามี)' : '';
-      $('cCo').placeholder = t === 'speaker' ? 'เช่น บริษัท มหาวิทยาลัย หรือหน่วยงาน' : 'ชื่อบริษัท';
-      $('cFind').value = '';
-      if (pick && pick.type !== t) { pick = null; $('cName').value = ''; $('cCo').value = ''; }
-      opts(); if (!pick) unpick();
-    };
-    const people = (d) => {
-      const n = Math.min(50, Math.max(1, (parseInt($('cPeople').value, 10) || 1) + (d || 0)));
-      $('cPeople').value = n;
+    const setGo = (n, on) => { go[n] = !!on; document.querySelector('[data-go="' + n + '"]').setAttribute('aria-pressed', String(!!on)); };
+    const comp = (d) => {
+      const n = Math.min(49, Math.max(0, (parseInt($('cComp').value, 10) || 0) + (d || 0)));
+      $('cComp').value = n;
+      $('cCompHint').textContent = n ? 'รวม ' + (n + 1) + ' คน' : 'มาคนเดียว';
       return n;
     };
-    const info = () => call('getInfo').then((r) => { $('cDay').textContent = 'วันที่ ' + r.day; }).catch(() => {});
+    const labels = () => [1, 2].forEach((n) => { $('cD' + n).textContent = 'วันที่ ' + n; $('cD' + n + 's').textContent = thd(DATES[n - 1], true); });
+    const info = () => call('getInfo').then((r) => { if (r && r.dates) DATES = r.dates; labels(); if (me) $('cAgainSum').textContent = sum(me); }).catch(() => {});
+    const sum = (r) => [daysTxt(r), r.plate ? 'ทะเบียน ' + r.plate : 'ไม่มีรถ', r.eta ? 'ถึงประมาณ ' + r.eta + ' น.' : ''].filter(Boolean).join(' · ');
+    const view = (w) => ['cAgain', 'cForm', 'cDone'].forEach((i) => $(i).classList.toggle('hide', i !== w));
     const showAgain = () => {
-      const has = !!(me && me.name);
-      $('cAgain').classList.toggle('hide', !has);
-      $('cForm').classList.toggle('hide', has);
-      if (has) { $('cAgainName').textContent = me.name; $('cAgainCo').textContent = me.company ? '· ' + me.company : ''; }
+      if (me && me.name) { $('cAgainName').textContent = me.name; $('cAgainSum').textContent = sum(me); view('cAgain'); }
+      else view('cForm');
     };
     const fill = (f) => {
-      pick = null;
-      setType(f.type || 'supplier');
-      if (f.id && list.some((g) => g.id === f.id)) choose(f.id);
-      else if (f.name) { $('cOpts').classList.add('hide'); $('cFind').classList.add('hide'); $('cFields').classList.remove('hide'); }
-      $('cName').value = f.name || ''; $('cCo').value = f.company || '';
-      $('cPhone').value = f.phone || ''; $('cPeople').value = f.people || 1;
+      f = f || {};
+      setGo(1, f.go1); setGo(2, f.go2);
+      $('cName').value = f.name || ''; $('cPlate').value = f.plate || '';
+      $('cComp').value = f.companions || 0; comp(0);
+      setEta($('cEta'), f.eta || '');
+      err(''); view('cForm');
     };
 
-    async function send(form) {
+    async function send() {
       if (sending) return;
-      if (!form.name || form.name.length < 2) return err('กรุณากรอกชื่อ-นามสกุล');
-      if (!form.id && form.type === 'supplier' && !form.company) return err('กรุณากรอกชื่อบริษัท');
-      const pd = String(form.phone || '').replace(/\D/g, '').length;
-      if ((!form.id && pd < 9) || (form.id && pd > 0 && pd < 9)) return err('กรุณากรอกเบอร์โทรให้ครบ');
+      const form = { name: $('cName').value.trim().replace(/\s+/g, ' '), plate: $('cPlate').value.trim().replace(/\s+/g, ' '),
+        companions: comp(0), eta: $('cEta').value, go1: go[1], go2: go[2] };
+      if (!form.go1 && !form.go2) return err('กรุณาเลือกวันที่เข้าร่วม');
+      if (form.name.length < 2) return err('กรุณากรอกชื่อ-นามสกุล');
+      if (!form.eta) return err('กรุณาเลือกเวลาที่จะถึงโดยประมาณ');
       err(''); sending = true;
-      const btns = [$('cSend'), $('cAgainGo')];
-      btns.forEach((b) => { b.disabled = true; });
-      const label = $('cSend').textContent; $('cSend').textContent = 'กำลังลงทะเบียน…';
+      $('cSend').disabled = true; $('cSend').textContent = 'กำลังบันทึก…';
       try {
         const r = await call('checkIn', form, cid);
-        me = Object.assign({}, form, { name: r.name, company: r.company }); store('me', JSON.stringify(me));
+        me = { name: r.name, plate: r.plate, companions: r.companions, eta: r.eta, go1: r.go1, go2: r.go2 };
+        store('guest', JSON.stringify(me));
         $('cBadge').innerHTML =
           '<div class="ok"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#07524d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
-          '<h2>' + (r.already ? 'ลงทะเบียนวันนี้ไว้แล้ว' : 'ลงทะเบียนเรียบร้อย') + '</h2>' +
-          chip(r.type) +
+          '<h2>' + (r.updated ? 'แก้ไขข้อมูลเรียบร้อย' : 'ลงทะเบียนเรียบร้อย') + '</h2>' +
           '<div class="who">' + esc(r.name) + '</div>' +
-          (r.company ? '<div class="co">' + esc(r.company) + '</div>' : '') +
-          (r.note ? '<div class="note">' + esc(r.note) + '</div>' : '') +
-          '<div class="when">วันที่ ' + r.day + ' · เข้างาน ' + hm(r.t) + '</div>';
-        $('cDay').textContent = 'วันที่ ' + r.day;
-        $('cForm').classList.add('hide'); $('cAgain').classList.add('hide'); $('cDone').classList.remove('hide');
+          '<div class="facts">' +
+          '<div><span>วันที่เข้าร่วม</span><b>' + esc(daysTxt(r)) + '</b></div>' +
+          '<div><span>ทะเบียนรถ</span><b>' + (r.plate ? esc(r.plate) : 'ไม่ได้ขับรถมา') + '</b></div>' +
+          '<div><span>ผู้ติดตาม</span><b>' + (r.companions ? r.companions + ' คน (รวม ' + (r.companions + 1) + ' คน)' : 'ไม่มี') + '</b></div>' +
+          '<div><span>ถึงประมาณ</span><b>' + esc(r.eta) + ' น.</b></div></div>';
+        view('cDone');
         window.scrollTo && window.scrollTo(0, 0);
       } catch (e) {
         err(e.message || 'ลงทะเบียนไม่สำเร็จ ลองใหม่อีกครั้ง');
-        if (!$('cAgain').classList.contains('hide')) { $('cAgain').classList.add('hide'); $('cForm').classList.remove('hide'); fill(form); }
-        if (/รายชื่อ/.test(e.message || '')) loadList();
       } finally {
-        sending = false;
-        btns.forEach((b) => { b.disabled = false; });
-        $('cSend').textContent = label;
+        sending = false; $('cSend').disabled = false; $('cSend').textContent = 'ลงทะเบียน';
       }
     }
 
-    document.querySelectorAll('.types button').forEach((b) => b.addEventListener('click', () => setType(b.dataset.t)));
-    $('cMinus').addEventListener('click', () => people(-1));
-    $('cPlus').addEventListener('click', () => people(1));
-    $('cPeople').addEventListener('change', () => people(0));
-    $('cFind').addEventListener('input', opts);
-    $('cOpts').addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) choose(b.dataset.pick); });
-    $('cToList').addEventListener('click', () => { unpick(); $('cFind').value = ''; opts(); $('cFind').focus(); });
-    $('cUnpick').addEventListener('click', () => { unpick(); $('cName').value = ''; $('cCo').value = ''; $('cFind').value = ''; opts(); $('cFind').focus(); });
-    $('cSend').addEventListener('click', () => send({
-      id: pick ? pick.id : '', type: type, name: $('cName').value.trim().replace(/\s+/g, ' '), company: $('cCo').value.trim(),
-      phone: $('cPhone').value.trim(), people: type === 'supplier' ? people(0) : 1
-    }));
-    $('cAgainGo').addEventListener('click', () => send(me));
-    $('cAgainNo').addEventListener('click', () => { $('cAgain').classList.add('hide'); $('cForm').classList.remove('hide'); fill({}); $('cName').focus(); });
-    $('cNext').addEventListener('click', () => {
-      $('cDone').classList.add('hide'); $('cForm').classList.remove('hide');
-      fill({ type: type }); err(''); $('cName').focus();
-    });
-    setType('supplier');
-    showAgain(); info(); loadList();
-    setInterval(loadList, 60000);
+    document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => setGo(b.dataset.go, !go[b.dataset.go])));
+    $('cMinus').addEventListener('click', () => comp(-1));
+    $('cPlus').addEventListener('click', () => comp(1));
+    $('cComp').addEventListener('change', () => comp(0));
+    $('cSend').addEventListener('click', send);
+    $('cAgainEdit').addEventListener('click', () => { fill(me); $('cName').focus(); });
+    $('cEditMine').addEventListener('click', () => { fill(me); $('cName').focus(); });
+    $('cAgainNo').addEventListener('click', () => { fill({}); $('cName').focus(); });
+    $('cNext').addEventListener('click', () => { fill({}); $('cName').focus(); });
+    labels(); fill({}); showAgain(); info();
   }
 
   /* ---------- หน้าเจ้าหน้าที่ ---------- */
   function staff() {
     let pin = store('pin') || (mock ? '2027' : '');
     let quiet = false;
-    let items = [], ver = '', day = 1, view = 1, mode = '', dates = ['', ''], seen = null, busy = false, fails = 0;
-    let ft = 'all', fs = 'all', q = '', limit = 80;
+    let items = [], ver = '', day = 1, view = 1, mode = '', seen = null, busy = false, fails = 0;
+    let fd = 'day', fs = 'all', q = '', limit = 80;
     const fresh = new Set();
+    $('fEta').innerHTML = etaOpts('ไม่ระบุ');
 
     const norm = (s) => String(s || '').toLowerCase().replace(/[\s\-.]/g, '');
     const arrived = (g, d) => g['d' + (d || view)];
+    const onDay = (g, d) => !!(g['go' + (d || view)] || arrived(g, d));
 
     function stats() {
-      const s = { supplier: [0, 0, 0], speaker: [0, 0, 0] };
-      let walk = 0;
+      let reg = 0, ppl = 0, cars = 0, inn = 0, innP = 0;
       items.forEach((g) => {
-        const k = s[g.type];
-        k[1]++;
-        if (arrived(g)) { k[0]++; k[2] += g.type === 'supplier' ? g.people : 1; if (g.walk) walk++; }
+        if (!onDay(g)) return;
+        reg++; ppl += g.people; if (g.plate) cars++;
+        if (arrived(g)) { inn++; innP += g.people; }
       });
-      const tile = (t, k) => '<div class="stat ' + t + '"><span>' + TYPE[t] + 'มาแล้ว</span><b>' + k[0] + ' <small>/ ' + k[1] + ' ราย</small></b>' +
-        (t === 'supplier' ? '<span>รวม ' + k[2] + ' คน</span>' : '<span>&nbsp;</span>') +
-        '<div class="meter"><i style="width:' + (k[1] ? Math.round(k[0] / k[1] * 100) : 0) + '%"></i></div></div>';
-      $('sStats').innerHTML = tile('supplier', s.supplier) + tile('speaker', s.speaker) +
-        '<div class="stat"><span>ยังไม่มา</span><b>' + (s.supplier[1] - s.supplier[0] + s.speaker[1] - s.speaker[0]) + ' <small>ราย</small></b><span>ไม่อยู่ในรายชื่อล่วงหน้า ' + walk + ' ราย</span></div>';
+      const tile = (cls, label, big, unit, sub, pct) => '<div class="stat ' + cls + '"><span>' + label + '</span><b>' + big + ' <small>' + unit + '</small></b><span>' + sub + '</span>' +
+        (pct == null ? '' : '<div class="meter"><i style="width:' + pct + '%"></i></div>') + '</div>';
+      $('sStats').innerHTML =
+        tile('', 'แขกลงทะเบียน ' + dayName(view), reg, 'ราย', 'รวม ' + ppl + ' คน (ผู้ติดตาม ' + (ppl - reg) + ')') +
+        tile('', 'รถที่จะมา', cars, 'คัน', 'ไม่มีรถ ' + (reg - cars) + ' ราย') +
+        tile('', 'มาถึงแล้ว', inn, '/ ' + reg + ' ราย', innP + ' คน', reg ? Math.round(inn / reg * 100) : 0) +
+        tile('', 'ยังไม่มา', reg - inn, 'ราย', (ppl - innP) + ' คน');
     }
 
     function render() {
-      document.querySelectorAll('#sDays button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.day) === day)));
+      document.querySelectorAll('#sDays button').forEach((b) => {
+        const n = Number(b.dataset.day);
+        b.setAttribute('aria-pressed', String(n === day));
+        b.textContent = 'วันที่ ' + n + (thd(DATES[n - 1]) ? ' · ' + thd(DATES[n - 1]) : '');
+      });
       const auto = !(mode === '1' || mode === '2');
-      $('sDayHint').textContent = auto ? 'อัตโนมัติ' + (dates[1] ? ' (วันที่ 2 คือ ' + dates[1] + ')' : '') : 'ตั้งไว้เอง';
+      $('sDayHint').textContent = auto ? 'ระบบเลือกวันให้เอง' : 'ตั้งไว้เอง';
       view = day;
       stats();
-      const F = [['all', 'ทั้งหมด', 't'], ['supplier', 'ซัพพลายเออร์', 't'], ['speaker', 'วิทยากร', 't'], ['sep'], ['all', 'ทุกสถานะ', 's'], ['in', 'มาแล้ว', 's'], ['out', 'ยังไม่มา', 's']];
+      const F = [['day', 'ลงทะเบียน' + dayName(view), 'd'], ['all', 'ทุกวัน', 'd'], ['sep'], ['all', 'ทุกสถานะ', 's'], ['out', 'ยังไม่มา', 's'], ['in', 'มาถึงแล้ว', 's'], ['car', 'มีรถ', 's']];
       $('sFilters').innerHTML = F.map((f) => f[0] === 'sep' ? '<span class="sep"></span>' :
-        '<button type="button" data-f' + f[2] + '="' + f[0] + '" aria-pressed="' + ((f[2] === 't' ? ft : fs) === f[0]) + '">' + f[1] + '</button>').join('');
+        '<button type="button" data-f' + f[2] + '="' + f[0] + '" aria-pressed="' + ((f[2] === 'd' ? fd : fs) === f[0]) + '">' + esc(f[1]) + '</button>').join('');
       const nq = norm(q);
-      let list = items.filter((g) => (ft === 'all' || g.type === ft) &&
-        (fs === 'all' || (fs === 'in' ? !!arrived(g) : !arrived(g))) &&
-        (!nq || norm(g.name + ' ' + g.company + ' ' + g.note).indexOf(nq) >= 0 || (nq.replace(/\D/g, '').length >= 3 && norm(g.phone).indexOf(nq.replace(/\D/g, '')) >= 0)));
+      let list = items.filter((g) => (fd === 'all' || onDay(g)) &&
+        (fs === 'all' || (fs === 'in' ? !!arrived(g) : fs === 'out' ? !arrived(g) : !!g.plate)) &&
+        (!nq || norm(g.name + ' ' + g.plate + ' ' + g.note).indexOf(nq) >= 0));
       list.sort((a, b) => {
         const x = arrived(a), y = arrived(b);
         if (x && y) return y - x;
-        if (x || y) return x ? -1 : 1;
-        return a.name.localeCompare(b.name, 'th');
+        if (x || y) return x ? 1 : -1;
+        return (a.eta || '99').localeCompare(b.eta || '99') || a.name.localeCompare(b.name, 'th');
       });
       const total = list.length;
       list = list.slice(0, limit);
@@ -596,18 +578,19 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
       $('sList').innerHTML = list.length ? list.map((g) => {
         const t = arrived(g), o = arrived(g, other);
         return '<article class="row' + (t ? ' in' : '') + (fresh.has(g.id) ? ' fresh' : '') + '">' +
-          '<div><div class="n">' + esc(g.name) + chip(g.type) + (g.walk ? '<span class="chip walk">หน้างาน</span>' : '') + '</div>' +
-          '<div class="m">' + (g.company ? '<span>' + esc(g.company) + '</span>' : '') +
-          (g.phone ? '<a href="tel:' + esc(g.phone) + '">' + esc(g.phone) + '</a>' : '') +
-          (g.type === 'supplier' && g.people > 1 ? '<span>' + g.people + ' คน</span>' : '') +
+          '<div><div class="n">' + esc(g.name) +
+          [1, 2].filter((n) => g['go' + n]).map((n) => '<span class="chip day">' + esc(dayName(n)) + '</span>').join('') + '</div>' +
+          '<div class="m">' + (g.plate ? '<span class="plate">' + esc(g.plate) + '</span>' : '<span>ไม่มีรถ</span>') +
+          '<span>' + (g.companions ? 'ผู้ติดตาม ' + g.companions + ' คน' : 'มาคนเดียว') + '</span>' +
+          (g.eta ? '<span>ถึงประมาณ ' + esc(g.eta) + ' น.</span>' : '') +
           (g.note ? '<span>' + esc(g.note) + '</span>' : '') +
-          (o ? '<span>วันที่ ' + other + ' มา ' + hm(o) + '</span>' : '') + '</div></div>' +
-          '<div class="side"><span class="st">' + (t ? 'มาแล้ว ' + hm(t) : 'ยังไม่มา') + '</span><div class="btns">' +
+          (o ? '<span>วันที่ ' + other + ' มาถึง ' + hm(o) + '</span>' : '') + '</div></div>' +
+          '<div class="side"><span class="st">' + (t ? 'มาถึง ' + hm(t) : 'ยังไม่มา') + '</span><div class="btns">' +
           (t ? '<button class="btn sm ghost" type="button" data-id="' + esc(g.id) + '" data-on="0">ยกเลิก</button>'
-             : '<button class="btn sm" type="button" data-id="' + esc(g.id) + '" data-on="1">เช็กอินให้</button>') +
+             : '<button class="btn sm" type="button" data-id="' + esc(g.id) + '" data-on="1">มาถึงแล้ว</button>') +
           '<button class="btn sm ghost" type="button" data-edit="' + esc(g.id) + '">แก้ไข</button>' +
           '</div></div></article>';
-      }).join('') : '<p class="empty">' + (items.length ? 'ไม่พบรายชื่อที่ตรงกับที่ค้นหา' : 'ยังไม่มีรายชื่อ กด “เครื่องมือ” เพื่อนำเข้ารายชื่อล่วงหน้า หรือรอให้คนสแกนลงทะเบียน') + '</p>';
+      }).join('') : '<p class="empty">' + (items.length ? 'ไม่พบรายชื่อที่ตรงกับที่ค้นหา' : 'ยังไม่มีแขกลงทะเบียน ส่งลิงก์หรือแผ่น QR ให้แขกได้เลย หรือกด “เครื่องมือ” เพื่อนำเข้ารายชื่อล่วงหน้า') + '</p>';
       $('sMore').classList.toggle('hide', total <= limit);
       fresh.clear();
     }
@@ -619,13 +602,13 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
         const r = await call('staffLoad', pin, force ? '' : ver);
         fails = 0; $('sLive').classList.remove('off'); $('sLiveTxt').textContent = 'อัปเดตอัตโนมัติ';
         if (!r.same) {
-          ver = r.v; day = r.day; mode = r.mode; dates = r.dates;
+          ver = r.v; day = r.day; mode = r.mode; if (r.dates) DATES = r.dates;
           if (seen) {
             const names = [];
-            r.items.forEach((g) => { const k = g.id + '|' + g['d' + r.day]; if (g['d' + r.day] && !seen.has(k)) { fresh.add(g.id); names.push(g.name); } });
-            if (names.length && !quiet) toast(names.length === 1 ? names[0] + ' เพิ่งเช็กอิน' : 'เช็กอินใหม่ ' + names.length + ' ราย');
+            r.items.forEach((g) => { if (!seen.has(g.id)) { fresh.add(g.id); names.push(g.name); } });
+            if (names.length && !quiet) toast(names.length === 1 ? names[0] + ' เพิ่งลงทะเบียน' : 'ลงทะเบียนใหม่ ' + names.length + ' ราย');
           }
-          seen = new Set(r.items.map((g) => g.id + '|' + g['d' + r.day]));
+          seen = new Set(r.items.map((g) => g.id));
           quiet = false;
           items = r.items;
           render();
@@ -643,7 +626,7 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
       g['d' + view] = on ? Date.now() : 0;
       quiet = true;
       render();
-      try { await call('staffCheck', pin, id, view, on); toast(on ? 'เช็กอินให้ ' + g.name + ' แล้ว' : 'ยกเลิกเช็กอิน ' + g.name + ' แล้ว'); }
+      try { await call('staffCheck', pin, id, view, on); toast(on ? 'บันทึกว่า ' + g.name + ' มาถึงแล้ว' : 'ยกเลิกการมาถึงของ ' + g.name + ' แล้ว'); }
       catch (e) { g['d' + view] = before; render(); toast(e.message || 'บันทึกไม่สำเร็จ'); }
       load(true);
     }
@@ -651,7 +634,7 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
     async function setDay(d) {
       if (d === day) return;
       day = d; render();
-      try { const r = await call('staffSetDay', pin, String(d)); day = r.day; toast('ลงทะเบียนตอนนี้นับเป็นวันที่ ' + r.day); }
+      try { const r = await call('staffSetDay', pin, String(d)); day = r.day; toast('ตอนนี้ใช้วันที่ ' + r.day); }
       catch (e) { toast(e.message); }
       load(true);
     }
@@ -659,22 +642,24 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
     const fErr = (m) => { $('fErr').textContent = m || ''; $('fErr').classList.toggle('hide', !m); };
     let editId = null, delArmed = false;
     const armDel = (on) => { delArmed = on; $('fDel').textContent = on ? 'กดอีกครั้งเพื่อยืนยันลบ' : 'ลบรายชื่อนี้'; };
+    const dayLabels = () => [1, 2].forEach((n) => { $('fGo' + n + 'L').textContent = 'มาวันที่ ' + n + (thd(DATES[n - 1]) ? ' (' + thd(DATES[n - 1]) + ')' : ''); });
     const openAdd = () => {
-      editId = null; armDel(false);
+      editId = null; armDel(false); dayLabels();
       $('fTitle').textContent = 'เพิ่มรายชื่อ'; $('fNowWrap').classList.remove('hide'); $('fDel').classList.add('hide');
-      ['fName', 'fCo', 'fPhone', 'fNote'].forEach((i) => { $(i).value = ''; });
-      $('fType').value = ft === 'speaker' ? 'speaker' : 'supplier';
-      $('fPeople').value = 1; $('fNow').checked = true; fErr('');
-      if (q && !/^\d+$/.test(q.replace(/[\s\-]/g, ''))) $('fName').value = q;
+      ['fName', 'fPlate', 'fNote'].forEach((i) => { $(i).value = ''; });
+      $('fGo1').checked = view === 1; $('fGo2').checked = view === 2;
+      $('fComp').value = 0; setEta($('fEta'), ''); $('fNow').checked = false; fErr('');
+      if (q) $('fName').value = q;
       $('sModal').classList.remove('hide'); $('fName').focus();
     };
     const openEdit = (id) => {
       const g = items.find((x) => x.id === id);
       if (!g) return;
-      editId = id; armDel(false);
+      editId = id; armDel(false); dayLabels();
       $('fTitle').textContent = 'แก้ไขรายชื่อ'; $('fNowWrap').classList.add('hide'); $('fDel').classList.remove('hide');
-      $('fType').value = g.type; $('fName').value = g.name; $('fCo').value = g.company;
-      $('fPhone').value = g.phone; $('fNote').value = g.note; $('fPeople').value = g.people; fErr('');
+      $('fName').value = g.name; $('fPlate').value = g.plate; $('fComp').value = g.companions;
+      $('fGo1').checked = !!g.go1; $('fGo2').checked = !!g.go2;
+      setEta($('fEta'), g.eta); $('fNote').value = g.note; fErr('');
       $('sModal').classList.remove('hide'); $('fName').focus();
     };
     $('fDel').addEventListener('click', async () => {
@@ -688,8 +673,10 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
     const closeAdd = () => $('sModal').classList.add('hide');
     $('sForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const f = { type: $('fType').value, name: $('fName').value.trim(), company: $('fCo').value.trim(), phone: $('fPhone').value.trim(), note: $('fNote').value.trim(), people: parseInt($('fPeople').value, 10) || 1 };
+      const f = { name: $('fName').value.trim(), plate: $('fPlate').value.trim(), companions: Math.min(49, Math.max(0, parseInt($('fComp').value, 10) || 0)),
+        eta: $('fEta').value, note: $('fNote').value.trim(), go1: $('fGo1').checked, go2: $('fGo2').checked };
       if (f.name.length < 2) return fErr('กรุณากรอกชื่อ-นามสกุล');
+      if (!f.go1 && !f.go2) return fErr('กรุณาเลือกวันที่เข้าร่วม');
       $('fSave').disabled = true;
       try {
         if (editId) { await call('staffEdit', pin, editId, f); closeAdd(); toast('บันทึกการแก้ไข ' + f.name + ' แล้ว'); }
@@ -704,27 +691,26 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
     const okMsg = (id, m) => { $(id).textContent = m; $(id).classList.remove('hide'); };
     const openTools = () => {
       tErr(''); ['tDatesOk', 'tImpOk'].forEach((i) => $(i).classList.add('hide'));
-      $('tD1').value = dates[0] || ''; $('tD2').value = dates[1] || '';
+      $('tD1').value = DATES[0] || ''; $('tD2').value = DATES[1] || '';
       $('tModal').classList.remove('hide');
     };
     const closeTools = () => $('tModal').classList.add('hide');
-    const TYPE_IN = (x) => /วิทยากร|speaker/i.test(x) ? 'speaker' : (/ซัพ|supplier/i.test(x) ? 'supplier' : '');
     const parseRows = (txt) => String(txt || '').split(/\r?\n/).map((l) => l.split('\t').map((c) => c.trim()))
-      .filter((c) => c.some(Boolean) && !/^ประเภท$/.test(c[0]))
-      .map((c) => ({ type: TYPE_IN(c[0]), name: c[1] || '', company: c[2] || '', phone: c[3] || '', note: c[4] || '', people: c[5] || 1 }));
+      .filter((c) => c.some(Boolean) && !/^ชื่อ/.test(c[0]))
+      .map((c) => ({ name: c[0] || '', plate: c[1] || '', companions: c[2] || 0, eta: c[3] || '', days: c[4] || 'ทั้งสองวัน' }));
     $('tImp').addEventListener('input', () => {
-      const rows = parseRows($('tImp').value), bad = rows.filter((r) => !r.type || r.name.length < 2).length;
+      const rows = parseRows($('tImp').value), bad = rows.filter((r) => r.name.length < 2).length;
       $('tImpPrev').textContent = rows.length ? 'พบ ' + rows.length + ' แถว' + (bad ? ' (ไม่ครบ ' + bad + ' แถว จะข้ามไป)' : '') : '';
     });
     $('tImpGo').addEventListener('click', async () => {
       tErr(''); $('tImpOk').classList.add('hide');
-      const rows = parseRows($('tImp').value).filter((r) => r.type && r.name.length >= 2);
-      if (!rows.length) return tErr('ยังไม่มีแถวที่นำเข้าได้ ตรวจว่าคอลัมน์แรกเป็น ซัพพลายเออร์ หรือ วิทยากร');
+      const rows = parseRows($('tImp').value).filter((r) => r.name.length >= 2);
+      if (!rows.length) return tErr('ยังไม่มีแถวที่นำเข้าได้ ตรวจว่าคอลัมน์แรกเป็นชื่อ-นามสกุล');
       if (rows.length > 2000) return tErr('นำเข้าได้ครั้งละไม่เกิน 2,000 แถว');
       $('tImpGo').disabled = true;
       try {
         const r = await call('staffImport', pin, rows);
-        okMsg('tImpOk', 'เพิ่ม ' + r.added + ' ราย' + (r.skipped ? ' · มีอยู่แล้ว ข้าม ' + r.skipped + ' ราย' : '') + (r.bad ? ' · ข้อมูลไม่ครบ ' + r.bad + ' ราย' : ''));
+        okMsg('tImpOk', 'เพิ่ม ' + r.added + ' ราย' + (r.skipped ? ' · มีอยู่แล้ว ข้าม ' + r.skipped + ' ราย' : '') + (r.bad ? ' · ข้อมูลไม่ถูกต้อง ' + r.bad + ' ราย' : ''));
         $('tImp').value = ''; $('tImpPrev').textContent = '';
         quiet = true; load(true);
       } catch (e) { tErr(e.message); } finally { $('tImpGo').disabled = false; }
@@ -734,7 +720,7 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
       try {
         await call('staffDates', pin, $('tD1').value, $('tD2').value);
         const r = await call('staffSetDay', pin, 'auto');
-        okMsg('tDatesOk', 'บันทึกแล้ว ตอนนี้นับเป็นวันที่ ' + r.day);
+        okMsg('tDatesOk', 'บันทึกแล้ว ตอนนี้ใช้วันที่ ' + r.day);
         load(true);
       } catch (e) { tErr(e.message); } finally { $('tSaveDates').disabled = false; }
     });
@@ -746,15 +732,15 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
       document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     };
     $('tCsv').addEventListener('click', () => {
-      download('checkin-guests.csv', [['ประเภท', 'ชื่อ-นามสกุล', 'บริษัท/หน่วยงาน', 'เบอร์โทร', 'หมายเหตุ', 'จำนวนคน', 'เข้างานวันที่ 1', 'เข้างานวันที่ 2', 'ที่มา']]
-        .concat(items.map((g) => [TYPE[g.type], g.name, g.company, g.phone, g.note, g.people, dt(g.d1), dt(g.d2), g.walk ? 'ลงทะเบียนหน้างาน' : 'รายชื่อล่วงหน้า'])));
+      download('guests.csv', [['ชื่อ-นามสกุล', 'วันที่เข้าร่วม', 'ทะเบียนรถ', 'ผู้ติดตาม', 'รวมคน', 'เวลาที่จะถึง', 'หมายเหตุ', 'มาถึงวันที่ 1', 'มาถึงวันที่ 2', 'ที่มา', 'ลงทะเบียนเมื่อ']]
+        .concat(items.map((g) => [g.name, daysTxt(g), g.plate, g.companions, g.people, g.eta, g.note, dt(g.d1), dt(g.d2), g.walk ? 'ลงทะเบียนเอง' : 'เจ้าหน้าที่เพิ่ม', dt(g.at)])));
     });
     $('tLog').addEventListener('click', async () => {
       tErr(''); $('tLog').disabled = true;
       try {
         const L = await call('staffLog', pin);
-        download('checkin-log.csv', [['เวลา', 'วัน', 'ประเภท', 'ชื่อ-นามสกุล', 'บริษัท/หน่วยงาน', 'เบอร์โทร', 'จำนวนคน', 'อยู่ในรายชื่อล่วงหน้า', 'วิธี']]
-          .concat(L.map((x) => [dt(x.t), 'วันที่ ' + x.day, TYPE[x.type] || x.type, x.name, x.company, x.phone, x.people, x.onList ? 'มี' : 'ไม่มี', x.how])));
+        download('guests-log.csv', [['เวลา', 'วัน', 'ชื่อ-นามสกุล', 'ทะเบียนรถ', 'ผู้ติดตาม', 'รวมคน', 'รายการ']]
+          .concat(L.map((x) => [dt(x.t), 'วันที่ ' + x.day, x.name, x.plate, x.companions, x.people, x.how])));
       } catch (e) { tErr(e.message); } finally { $('tLog').disabled = false; }
     });
     $('sTools').addEventListener('click', openTools);
@@ -778,7 +764,7 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
 
     document.addEventListener('click', (e) => {
       const m = e.target.closest('[data-on]'); if (m) return mark(m.dataset.id, m.dataset.on === '1');
-      const t = e.target.closest('[data-ft]'); if (t) { ft = t.dataset.ft; limit = 80; return render(); }
+      const t = e.target.closest('[data-fd]'); if (t) { fd = t.dataset.fd; limit = 80; return render(); }
       const s = e.target.closest('[data-fs]'); if (s) { fs = s.dataset.fs; limit = 80; return render(); }
       const d = e.target.closest('[data-day]'); if (d) return setDay(Number(d.dataset.day));
       const ed = e.target.closest('[data-edit]'); if (ed) return openEdit(ed.dataset.edit);
