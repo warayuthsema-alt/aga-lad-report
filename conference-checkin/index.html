@@ -337,7 +337,7 @@ input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px #a3d7bc88}
     <div class="links noprint">
       <h3>ลิงก์สำหรับทีมงาน</h3>
       <div><b>หน้าลงทะเบียน (ลิงก์ใน QR)</b><code id="qL1"></code></div>
-      <div><b>หน้าเจ้าหน้าที่ (ใส่ PIN ที่ได้รับ)</b><code id="qL2"></code></div>
+      <div><b id="qL2b">หน้าเจ้าหน้าที่ (ใส่ PIN ที่ได้รับ)</b><code id="qL2"></code></div>
     </div>
   </main>
 </div>
@@ -353,7 +353,8 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
   try { mock = window.MOCK || (window.parent !== window && window.parent.MOCK) || null; } catch (e) {}
   const CFG = window.CI_CFG || {};
   const live = !mock && /^https:/.test(CFG.url || '');
-  const B = { page: (new URLSearchParams(location.search).get('page') || 'checkin').toLowerCase() };
+  const QS = new URLSearchParams(location.search);
+  const B = { page: (QS.get('page') || 'checkin').toLowerCase(), key: (QS.get('k') || '').trim() };
   const $ = (i) => document.getElementById(i);
 
   const RPC = {
@@ -522,7 +523,7 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
 
   /* ---------- หน้าเจ้าหน้าที่ ---------- */
   function staff() {
-    let pin = store('pin') || (mock ? '2027' : '');
+    let pin = B.key || store('pin') || (mock ? '2027' : '');
     let quiet = false;
     let items = [], ver = '', day = 1, view = 1, mode = '', seen = null, busy = false, fails = 0;
     let fd = 'day', fs = 'all', q = '', limit = 80;
@@ -786,7 +787,9 @@ window.CI_CFG = { url: 'https://zhdigumxkjfvrkkmqqpk.supabase.co', key: 'sb_publ
   /* ---------- หน้า QR ---------- */
   function qr() {
     $('qL1').textContent = link('checkin');
-    $('qL2').textContent = link('staff');
+    const sk = store('pin');
+    $('qL2').textContent = link('staff') + (sk && !mock ? '&k=' + encodeURIComponent(sk) : '');
+    if (sk) $('qL2b').textContent = 'หน้าเจ้าหน้าที่ (เปิดแล้วใช้ได้เลย ไม่ต้องใส่รหัส ส่งให้ทีมงานเท่านั้น)';
     loadQr().then(() => { $('qCode').innerHTML = qrSvg(link('checkin')); })
       .catch(() => { $('qCode').textContent = 'โหลดตัวสร้าง QR ไม่ได้ ตรวจอินเทอร์เน็ตแล้วรีเฟรช'; });
     $('qPrint').addEventListener('click', () => { try { window.print(); } catch (e) {} });
