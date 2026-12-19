@@ -150,7 +150,7 @@ function tick() {
   let cur = null;
   document.querySelectorAll('.it[data-i]').forEach(el => {
     const s = list[+el.dataset.i];
-    const isCur = live && m >= toMin(s.start) && m < toMin(s.end);
+    const isCur = !!live && m >= toMin(s.start) && m < toMin(s.end);
     el.classList.toggle('past', !!live && m >= toMin(s.end));
     el.classList.toggle('cur', isCur);
     const tag = el.querySelector('.live');
