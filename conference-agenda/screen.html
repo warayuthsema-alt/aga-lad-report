@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AGA Conference 2027 agenda screen</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="A portrait 1080 by 1920 digital signage screen that shows the agenda for one conference room and plays on its own in a loop. It shows the room name, a live clock, the session happening now with a progress bar, the next session with a countdown, the full list of sessions and a scrolling message bar, on a cream ground with a small cluster of geometric blocks in green, mint, yellow, orange and purple in the top corner. Pick another room from a small menu that opens on tap. Also known as a room schedule display, event signage or a door sign.">
+<meta name="claude:search" content="A portrait 1080 by 1920 digital signage screen that shows the agenda for one conference room and plays on its own in a loop. It shows the room name, a live clock, the session happening now with a progress bar, a large minutes-and-seconds countdown to the start of the next topic, the full list of sessions and a scrolling message bar, on a cream ground with a small cluster of geometric blocks in green, mint, yellow, orange and purple in the top corner. Pick another room from a small menu that opens on tap. Also known as a room schedule display, event signage or a door sign.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -114,7 +114,17 @@ header{display:flex;align-items:center;gap:34px;margin-top:56px}
 #spot h2{margin:22px 0 0;font:800 78px/1.14 Prompt;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 #spot .k{color:var(--acc)}
 #spot .who{margin-top:24px;font:500 42px Prompt;color:var(--mute)}
-#spot .when{margin-top:64px;display:flex;align-items:center;gap:44px}
+#spot .when{margin-top:56px}
+.cd{background:var(--nowbg);color:var(--cream);border-radius:0 40px 40px 40px;padding:34px 44px 40px;position:relative;overflow:hidden}
+.cd::after{content:"";position:absolute;right:-60px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:var(--y)}
+.cd>*{position:relative;z-index:1}
+.cdl{font:600 34px Prompt;color:var(--y)}
+.cdn{font:800 210px/1 Archivo;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin-top:6px}
+.cdn.long{font-size:160px}
+.cdu{font:500 26px Prompt;color:var(--mint);margin-top:4px}
+.cdb{height:14px;border-radius:8px;background:rgba(253,248,241,.2);margin-top:26px;overflow:hidden}
+.cdb i{display:block;height:100%;width:0;background:var(--y);border-radius:8px;transition:width 1s linear}
+.tmb{margin-top:30px}
 .ring{width:300px;height:300px;flex:none;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:20}
@@ -185,12 +195,12 @@ header{display:flex;align-items:center;gap:34px;margin-top:56px}
       <div class="ev"><b>Advance Group Asia<br>Conference <em>2027</em></b><span>ADVANCE STANDARD FOR ADVANCE LIVING</span></div>
     </header>
     <div class="body">
-      <div class="k" id="spK">ช่วงถัดไปในห้องนี้</div>
+      <div class="k" id="spK">หัวข้อถัดไป</div>
       <h2 id="spT"></h2>
       <div class="who" id="spW"></div>
       <div class="when">
-        <div class="ring"><svg viewBox="0 0 300 300"><circle class="tr" cx="150" cy="150" r="130"/><circle class="pg" id="spRing" cx="150" cy="150" r="130"/></svg><b id="spMin"></b></div>
-        <div><div class="tm" id="spTm"></div><div class="rm" id="spRm"></div></div>
+        <div class="cd"><div class="cdl" id="spLab">เริ่มในอีก</div><div class="cdn" id="spCd">--:--</div><div class="cdu" id="spUnit">นาที : วินาที</div><div class="cdb"><i id="spBar"></i></div></div>
+        <div class="tmb"><div class="tm" id="spTm"></div><div class="rm" id="spRm"></div></div>
       </div>
     </div>
   </section>
@@ -221,7 +231,7 @@ const CONFIG = {
     'กรุณาปิดเสียงโทรศัพท์ระหว่างการบรรยาย',
     'สแกน QR บนป้ายคล้องคอเพื่อดูกำหนดการทั้งหมดบนมือถือ'
   ],
-  loop: { agendaSec: 22, spotlightSec: 8 }
+  loop: { agendaSec: 15, spotlightSec: 15, holdMin: 5 }
 };
 /* ================================================================ */
 
@@ -326,6 +336,12 @@ function nowMin() {
   return first + ((Date.now() - demoStart) / 1500) % (last - first);
 }
 
+/* countdown text from minutes: H:MM:SS or MM:SS */
+function cd(min) {
+  const t = Math.max(0, Math.ceil(min * 60));
+  const hh = Math.floor(t / 3600), mm = Math.floor(t % 3600 / 60), ss = t % 60;
+  return hh ? hh + ':' + pad(mm) + ':' + pad(ss) : pad(mm) + ':' + pad(ss);
+}
 function left(min) {
   min = Math.ceil(min);
   if (min < 60) return min + ' นาที';
@@ -356,13 +372,13 @@ function tick() {
     $('nowTitle').textContent = nxt ? 'ช่วงถัดไปเริ่ม ' + nxt.start + ' น.' : 'ขอบคุณที่ร่วมงาน';
     $('nowWho').textContent = nxt ? nxt.title : 'พบกันใหม่ในการประชุมครั้งต่อไป';
     $('nowTime').textContent = '';
-    $('nowLeft').textContent = nxt ? 'อีก ' + left(nxt.s - m) : '';
+    $('nowLeft').textContent = nxt ? 'เริ่มใน ' + cd(nxt.s - m) : '';
     $('nowBar').style.width = '0%';
   }
 
   const after = cur ? nxt : sessions[ni + 1];
   $('next').style.visibility = after ? 'visible' : 'hidden';
-  if (after) { $('nextT').textContent = after.start + ' น. · ' + after.title; $('nextC').textContent = 'อีก ' + left(after.s - m); }
+  if (after) { $('nextT').textContent = after.start + ' น. · ' + after.title; $('nextC').textContent = 'เริ่มใน ' + cd(after.s - m); }
 
   const rows = [...$('rows').querySelectorAll('.row')];
   rows.forEach((r, i) => { r.classList.toggle('past', sessions[i].e <= m); r.classList.toggle('cur', i === ci); });
@@ -380,33 +396,39 @@ function tick() {
   spot();
 }
 
-/* spotlight scene */
-const C = 2 * Math.PI * 130; $('spRing').style.strokeDasharray = C;
+/* countdown scene: counts down to the start of the next topic in this hall */
+function showCd(label, mins, bar) {
+  const txt = cd(mins);
+  $('spLab').textContent = label;
+  $('spCd').textContent = txt;
+  $('spCd').classList.toggle('long', txt.length > 5);
+  $('spUnit').textContent = txt.length > 5 ? 'ชั่วโมง : นาที : วินาที' : 'นาที : วินาที';
+  $('spBar').style.width = Math.max(0, Math.min(100, bar)) + '%';
+}
 function spot() {
   const { cur, nxt, m } = state;
-  const t = (cur && cur.type !== 'break') ? null : nxt;
-  const target = t || cur;
-  if (!target) return;
-  if (t) {
-    const wait = Math.max(0, t.s - m);
-    $('spK').textContent = 'ช่วงถัดไปในห้องนี้';
-    $('spMin').innerHTML = Math.ceil(wait) + '<small>นาที</small>';
-    $('spRing').style.strokeDashoffset = C * Math.min(1, wait / 60);
-  } else {
-    $('spK').textContent = 'กำลังบรรยายในห้องนี้';
-    $('spMin').innerHTML = Math.ceil(target.e - m) + '<small>นาทีที่เหลือ</small>';
-    $('spRing').style.strokeDashoffset = C * ((m - target.s) / (target.e - target.s));
-  }
-  $('spT').textContent = target.title;
-  $('spW').textContent = target.speaker ? 'โดย ' + target.speaker : '';
-  $('spTm').textContent = target.start + ' – ' + target.end + ' น.';
+  const s = nxt || cur;
+  if (!s) return;
   $('spRm').textContent = CONFIG.rooms[roomKey].full;
+  if (nxt) {
+    const wait = Math.max(0, nxt.s - m);
+    $('spK').textContent = nxt.type === 'break' ? 'ช่วงพักถัดไป' : nxt.type === 'key' ? 'KEY SPEAKER · หัวข้อถัดไป' : 'หัวข้อถัดไป';
+    showCd('เริ่มในอีก', wait, 100 - Math.min(1, wait / 30) * 100);
+  } else {
+    $('spK').textContent = 'หัวข้อสุดท้ายของวันนี้';
+    showCd('เหลือเวลาอีก', cur.e - m, (m - cur.s) / (cur.e - cur.s) * 100);
+  }
+  $('spT').textContent = s.title;
+  $('spW').textContent = s.speaker ? 'โดย ' + s.speaker : '';
+  $('spTm').textContent = s.start + ' – ' + s.end + ' น.';
 }
 
 /* scene loop: agenda -> spotlight -> agenda */
 let showingSpot = false;
 function loop() {
-  const hasTarget = state.nxt || (state.cur && state.cur.type !== 'break');
+  const hasTarget = state.nxt || state.cur;
+  /* keep the countdown on screen while the next topic is about to start */
+  if (showingSpot && state.nxt && state.nxt.s - state.m <= CONFIG.loop.holdMin) { setTimeout(loop, 2000); return; }
   if (!showingSpot && !hasTarget && rotate) { roomKey = roomKeys[(roomKeys.indexOf(roomKey) + 1) % roomKeys.length]; load(); setTimeout(loop, CONFIG.loop.agendaSec * 1000); return; }
   if (!showingSpot && hasTarget && !reduce) {
     showingSpot = true; $('main').classList.add('off'); $('spot').classList.remove('off'); popBands('#spot .band');
