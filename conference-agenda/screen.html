@@ -331,9 +331,12 @@ function replayRows() {
 /* clock: real time on an event day, otherwise a sped-up demo day (1 minute every 1.5 s) */
 function nowMin() {
   if (!demo) { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; }
-  const first = sessions.length ? sessions[0].s - 20 : 8 * 60;
-  const last = sessions.length ? sessions[sessions.length - 1].e + 10 : 17 * 60;
-  return first + ((Date.now() - demoStart) / 1500) % (last - first);
+  /* demo (not an event day): real-speed clock. Inside 08:30–16:30 use today's real time of day,
+     otherwise start at 08:40 and run at normal speed from when the page opened */
+  const d = new Date(), real = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+  if (real >= 8 * 60 + 30 && real < 16 * 60 + 30) return real;
+  const from = 8 * 60 + 40, span = 16 * 60 + 30 - from;
+  return from + ((Date.now() - demoStart) / 60000) % span;
 }
 
 /* countdown text from minutes: H:MM:SS or MM:SS */
