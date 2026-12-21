@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ตารางตรวจสอบคุณภาพงาน QA</title>
-<meta name="claude:search" content="ระบบลงตารางนัดหมายตรวจสอบคุณภาพงาน (QA) สำหรับ 3 ธุรกิจ: กำจัดแมลง ทำความสะอาด และ Hygiene. เข้าสู่ระบบด้วยรหัสผู้ใช้และ PIN 6 หลัก ข้อมูลเก็บในฐานข้อมูล Supabase ใช้ร่วมกันทุกคน. QA ลงนัดหมายและส่งแผนภายในวันที่ 25 ให้ผู้จัดการอนุมัติ เลื่อนนัดแล้วระบบส่งอีเมลผ่าน Gmail ผู้ใช้แต่ละคนเปลี่ยนรูปโปรไฟล์และ PIN เองได้ ผู้จัดการดูสรุปเปอร์เซ็นต์ความสำเร็จเป็นวงแหวนและแถบกราฟ และ export Excel พร้อมกราฟ. หน้าตาเป็นแอปทำงานโทนเขียวเข้ม มีโลโก้ Advance Group Asia หัวเว็บติดบนและย่อเมื่อเลื่อน ปฏิทินรายเดือนด้านขวาแสดงนัดหมายและวันตัดรอบ แจ้งผลด้วย toast แท็บอนุมัติ ตาราง สรุปผล ผู้ใช้งาน อีเมลแจ้งเตือน และตั้งค่า. บนมือถือฟอร์มนัดหมายเปิดจากปุ่ม + นัดหมายเป็นแผ่นเลื่อนขึ้นจากด้านล่าง.">
+<meta name="claude:search" content="ระบบลงตารางนัดหมายตรวจสอบคุณภาพงาน (QA) สำหรับ 3 ธุรกิจ: กำจัดแมลง ทำความสะอาด และ Hygiene. เข้าสู่ระบบด้วยรหัสผู้ใช้และ PIN 6 หลัก ข้อมูลเก็บในฐานข้อมูล Supabase ใช้ร่วมกันทุกคน. QA ลงนัดหมายและส่งแผนภายในวันที่ 25 ให้ผู้จัดการอนุมัติ เลื่อนหรือยกเลิกนัดแล้วระบบแจ้งเตือนผู้จัดการทาง LINE ทันทีและสรุปวันละ 2 รอบ ผู้ใช้แต่ละคนเปลี่ยนรูปโปรไฟล์และ PIN เองได้ ผู้จัดการดูสรุปเปอร์เซ็นต์ความสำเร็จเป็นวงแหวนและแถบกราฟ และ export Excel พร้อมกราฟ. หน้าตาเป็นแอปทำงานโทนเขียวเข้ม มีโลโก้ Advance Group Asia หัวเว็บติดบนและย่อเมื่อเลื่อน ปฏิทินรายเดือนด้านขวาแสดงนัดหมายและวันตัดรอบ แจ้งผลด้วย toast แท็บอนุมัติ ตาราง สรุปผล ผู้ใช้งาน อีเมลแจ้งเตือน และตั้งค่า. บนมือถือฟอร์มนัดหมายเปิดจากปุ่ม + นัดหมายเป็นแผ่นเลื่อนขึ้นจากด้านล่าง.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -245,7 +245,7 @@ const thMonth=m=>{const[y,mm]=m.split('-').map(Number);return MTHF[mm-1]+' '+(y+
 const addMonth=(m,k)=>{let[y,mm]=m.split('-').map(Number);mm+=k;while(mm>12){mm-=12;y++}while(mm<1){mm+=12;y--}return y+'-'+pad(mm)};
 
 const CFG=!!(SB_URL&&SB_KEY);
-const blankS=()=>({settings:{deadlineDay:25,mailConfigured:false,mailUrl:''},users:[],appts:[],unlocks:[],outbox:[],today:'',mustPin:false});
+const blankS=()=>({settings:{deadlineDay:25,mailConfigured:false,mailUrl:'',lineConfigured:false,lineTo:''},users:[],appts:[],unlocks:[],outbox:[],today:'',mustPin:false});
 let S=blankS(),busy=false,loadFail=false,lastLoad=0,me=null,tok=null;
 try{tok=sessionStorage.getItem(KEY+'-tok')}catch(e){}
 const NETERR='เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่';
@@ -266,7 +266,7 @@ async function api(fn,args){
 function applyState(st){
   me=st.me.id;
   S={today:st.today,mustPin:!!st.me.must_change_pin,
-    settings:{deadlineDay:st.settings.deadlineDay,mailConfigured:!!st.settings.mailConfigured,mailUrl:st.settings.mailUrl||''},
+    settings:{deadlineDay:st.settings.deadlineDay,mailConfigured:!!st.settings.mailConfigured,mailUrl:st.settings.mailUrl||'',lineConfigured:!!st.settings.lineConfigured,lineTo:st.settings.lineTo||''},
     users:(st.users||[]).map(u=>({...u,email:u.email||'',locked:!!u.locked})),
     appts:(st.appts||[]).map(a=>({...a,end:a.end||'',note:a.note||'',returnReason:a.returnReason||'',result:a.result||'',cancelReason:a.cancelReason||'',postpone:a.postpone||0})),
     unlocks:st.unlocks||[],
@@ -631,8 +631,7 @@ function bindQa(u){
       return run($('fSave'),async()=>{
         const r=await api('qs_postpone',{p_token:tok,p_id:a.id,p_date:d,p_start:s,p_end:e||null,p_reason:t});
         await loadState();
-        if(r&&r.status==='sent')setFlash('ok','เลื่อนนัดแล้ว และส่งอีเมลแจ้งผู้จัดการแล้ว');
-        else setFlash(r&&r.status==='failed'?'err':'ok','เลื่อนนัดแล้ว (อีเมล: '+((r&&r.err)||'ยังไม่ได้ตั้งค่าการส่ง Gmail')+')');
+        notifyFlash('เลื่อนนัดแล้ว',r);
         finish();
       },err);
     }
@@ -641,7 +640,7 @@ function bindQa(u){
       return run($('fSave'),async()=>{await api('qs_complete',{p_token:tok,p_id:a.id,p_result:t});await loadState();setFlash('ok','ปิดงานเรียบร้อย');finish()},err);
     }
     if(!t)return err('ใส่เหตุผลที่ยกเลิก');
-    return run($('fSave'),async()=>{await api('qs_cancel',{p_token:tok,p_id:a.id,p_reason:t});await loadState();setFlash('ok','ยกเลิกนัดแล้ว');finish()},err);
+    return run($('fSave'),async()=>{const r=await api('qs_cancel',{p_token:tok,p_id:a.id,p_reason:t});await loadState();notifyFlash('ยกเลิกนัดแล้ว',r);finish()},err);
   };
   for(const b of document.querySelectorAll('[data-edit]'))b.onclick=()=>{
     const a=S.appts.find(x=>x.id===Number(b.dataset.edit));fnSel.value='new';$('editId').value=a.id;
@@ -658,7 +657,7 @@ function bindQa(u){
 }
 
 /* ---------- หน้า Manager ---------- */
-const TABS=[['inbox','รออนุมัติ'],['table','ตารางนัดหมาย'],['dash','สรุปผล'],['users','ผู้ใช้งาน'],['mail','อีเมลแจ้งเตือน'],['set','ตั้งค่า']];
+const TABS=[['inbox','รออนุมัติ'],['table','ตารางนัดหมาย'],['dash','สรุปผล'],['users','ผู้ใช้งาน'],['mail','การแจ้งเตือน'],['set','ตั้งค่า']];
 let mf={month:'',biz:'',qa:'',status:''};
 function mgrView(){
   if(!mf.month)mf.month=addMonth(today().slice(0,7),1);
@@ -725,19 +724,37 @@ function vUsers(){
   <p class="note">รีเซ็ต PIN = ระบบสุ่ม PIN ใหม่ให้ครั้งเดียว ผู้ใช้ต้องตั้ง PIN เองตอนเข้าครั้งแรก และปลดล็อกบัญชีที่ถูกล็อกชั่วคราว (ใส่ PIN ผิด 5 ครั้งจะล็อก 15 นาที)</p></section>`;
 }
 const MAILST={local:'ยังไม่ได้ตั้งค่า Gmail',sent:'ส่งไปที่ Gmail แล้ว',failed:'ส่งไม่สำเร็จ'};
+const LINEST={local:'ยังไม่ได้ตั้งค่า LINE',sent:'ส่งเข้า LINE แล้ว',failed:'ส่งไม่สำเร็จ'};
+function notifyFlash(prefix,r){
+  if(r&&r.status==='sent')setFlash('ok',prefix+' และแจ้งเตือนผู้จัดการทาง LINE แล้ว');
+  else if(r&&r.status==='failed')setFlash('err',prefix+' แต่ส่ง LINE ไม่สำเร็จ: '+(r.err||'ไม่ทราบสาเหตุ'));
+  else setFlash('ok',prefix+' (ยังไม่ได้ตั้งค่าแจ้งเตือน LINE)');
+}
 function vMail(){
-  return `<section class="card"><h2>อีเมลแจ้งเตือนการเลื่อนนัด</h2><p class="note">ทุกครั้งที่ QA เลื่อนนัด ฐานข้อมูลส่งอีเมลผ่าน Gmail ถึงอีเมลผู้จัดการที่ลงทะเบียนไว้ และสำเนาถึง QA คนนั้น ตั้งค่าการส่งได้ที่แท็บตั้งค่า</p></section>`+
-  (S.outbox.length?S.outbox.map(m=>`<article class="mail"><div class="note">${esc(m.at)} · ถึง ${esc(m.to.length?m.to.join(', '):'(ยังไม่มีอีเมลผู้จัดการ)')}${m.cc&&m.cc.length?' · สำเนา '+esc(m.cc.join(', ')):''} <span class="mst">${MAILST[m.status]||'บันทึกไว้'}</span>${m.err?` <span style="color:var(--bad)">${esc(m.err)}</span>`:''}</div><h3>${esc(m.subject)}</h3><pre>${esc(m.body)}</pre></article>`).join(''):'<p class="card empty">ยังไม่มีการเลื่อนนัด — เมื่อ QA เลื่อนนัด อีเมลแจ้งผู้จัดการจะแสดงที่นี่</p>');
+  const card=m=>{const line=m.channel==='line',st=(line?LINEST:MAILST)[m.status]||'บันทึกไว้';
+    const to=line?(m.to&&m.to.length?m.to.length+' ผู้รับที่ระบุ':'ทุกคนที่แอด LINE OA'):(m.to.length?m.to.join(', '):'(ยังไม่มีอีเมลผู้จัดการ)');
+    return `<article class="mail"><div class="note"><span class="mst">${line?'LINE':'อีเมล'}</span> ${esc(m.at)} · ถึง ${esc(to)}${!line&&m.cc&&m.cc.length?' · สำเนา '+esc(m.cc.join(', ')):''} <span class="mst">${esc(st)}</span>${m.err?` <span style="color:var(--bad)">${esc(m.err)}</span>`:''}</div>${line?'':`<h3>${esc(m.subject)}</h3>`}<pre>${esc(m.body)}</pre></article>`};
+  return `<section class="card"><h2>การแจ้งเตือน</h2><p class="note">ทุกครั้งที่ QA เลื่อนนัดหรือยกเลิกนัด ระบบส่งข้อความแจ้งผู้จัดการทาง LINE Official Account ทันที ตั้งค่าได้ที่แท็บตั้งค่า</p></section>`+
+  (S.outbox.length?S.outbox.map(card).join(''):'<p class="card empty">ยังไม่มีการแจ้งเตือน เมื่อ QA เลื่อนหรือยกเลิกนัด ข้อความจะแสดงที่นี่</p>');
 }
 function vSet(){
   return `<section class="card" style="max-width:520px"><h2>ตั้งค่า</h2>
   <div style="margin-top:12px"><label for="sDay">วันตัดรอบส่งแผนของเดือนถัดไป (วันที่)</label><input type="number" id="sDay" min="1" max="28" value="${S.settings.deadlineDay}"></div>
-  <h3 style="margin-top:20px">ส่งอีเมลผ่าน Gmail</h3>
+  <p id="sErr" class="msg err" hidden></p>
+  <div class="row" style="margin-top:12px"><button class="pri" id="sGo">บันทึกวันตัดรอบ</button></div></section>
+  <section class="card" style="max-width:520px"><h2>แจ้งเตือนทาง LINE</h2>
+  <p class="note">ส่งทันทีทุกครั้งที่ QA เลื่อนนัดหรือยกเลิกนัด และส่งสรุปวันละ 2 รอบ: 09:00 น. (ช่วงกลางคืน 17:00–09:00) และ 17:00 น. (ระหว่างวัน 09:00–17:00) ผ่าน LINE Official Account</p>
+  <div style="margin-top:10px"><label for="lTok">Channel access token (long-lived)</label><input id="lTok" type="password" autocomplete="new-password" value="" placeholder="${S.settings.lineConfigured?'ไม่เปลี่ยน (ตั้งไว้แล้ว)':'วาง token จาก LINE Developers'}"></div>
+  <div style="margin-top:10px"><label for="lTo">ผู้รับ: User ID หรือ Group ID (คั่นด้วยจุลภาค)</label><input id="lTo" value="${esc(S.settings.lineTo||'')}" placeholder="เว้นว่าง = ส่งถึงทุกคนที่แอด OA เป็นเพื่อน"></div>
+  <p class="note">User ID ของตัวเองดูได้ที่ LINE Developers > ช่อง Messaging API > Basic settings > Your user ID (ขึ้นต้นด้วย U)</p>
+  <p id="lErr" class="msg err" hidden></p>
+  <div class="row" style="margin-top:12px"><button class="pri" id="lGo">บันทึก LINE</button><button id="lTest">ส่งข้อความทดสอบ</button><button id="lDigest">ส่งสรุปตัวอย่างตอนนี้</button></div></section>
+  <section class="card" style="max-width:520px"><h2>อีเมลผ่าน Gmail (ไม่บังคับ)</h2>
   <p class="note">ติดตั้งสคริปต์ Google Apps Script ที่ให้ไว้ แล้วนำลิงก์เว็บแอป (ลงท้าย /exec) และรหัสลับมาใส่ที่นี่</p>
   <div style="margin-top:10px"><label for="sUrl">ลิงก์เว็บแอป Apps Script</label><input id="sUrl" type="url" value="${esc(S.settings.mailUrl||'')}" placeholder="https://script.google.com/macros/s/.../exec"></div>
   <div style="margin-top:10px"><label for="sSecret">รหัสลับ</label><input id="sSecret" type="password" autocomplete="new-password" value="" placeholder="${S.settings.mailConfigured?'ไม่เปลี่ยน (ตั้งไว้แล้ว)':'รหัสลับที่ตั้งไว้ในสคริปต์'}"></div>
-  <p id="sErr" class="msg err" hidden></p>
-  <div class="row" style="margin-top:12px"><button class="pri" id="sGo">บันทึก</button><button id="sTest">ส่งอีเมลทดสอบถึงผู้จัดการ</button></div></section>`;
+  <p id="mErr" class="msg err" hidden></p>
+  <div class="row" style="margin-top:12px"><button class="pri" id="mGo">บันทึกอีเมล</button><button id="sTest">ส่งอีเมลทดสอบถึงผู้จัดการ</button></div></section>`;
 }
 function bindProfile(){
   const dlg=$('pdlg'),err=t=>{$('pErr').hidden=!t;$('pErr').textContent=t||''};
@@ -809,26 +826,65 @@ function bindMgr(){
     setFlash('ok','เพิ่ม '+r.id+' แล้ว กำหนดชื่อและธุรกิจก่อนส่งให้ผู้ใช้งาน');render();showPin(r.id,r.pin,'เพิ่ม '+r.id+' แล้ว');
   });
   const serr=t=>{$('sErr').hidden=!t;$('sErr').textContent=t||''};
+  const merr=t=>{const e=$('mErr');if(e){e.hidden=!t;e.textContent=t||''}};
+  const lerr=t=>{const e=$('lErr');if(e){e.hidden=!t;e.textContent=t||''}};
   if($('sGo'))$('sGo').onclick=()=>{
     const v=Number($('sDay').value);if(!(v>=1&&v<=28))return serr('ใส่วันที่ 1–28');
-    const url=$('sUrl').value.trim();
-    if(url&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url))return serr('ลิงก์ต้องเป็นเว็บแอป Apps Script ที่ลงท้ายด้วย /exec');
     serr('');
     run($('sGo'),async()=>{
-      await api('qs_save_settings',{p_token:tok,p_deadline_day:v,p_mail_url:url,p_mail_secret:$('sSecret').value.trim()});
-      await loadState();setFlash('ok','บันทึกการตั้งค่าแล้ว (วันตัดรอบ วันที่ '+v+')');render();
+      await api('qs_save_settings',{p_token:tok,p_deadline_day:v,p_mail_url:S.settings.mailUrl||'',p_mail_secret:''});
+      await loadState();setFlash('ok','บันทึกวันตัดรอบเป็นวันที่ '+v+' แล้ว');render();
     },serr);
   };
+  if($('mGo'))$('mGo').onclick=()=>{
+    const url=$('sUrl').value.trim();
+    if(url&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url))return merr('ลิงก์ต้องเป็นเว็บแอป Apps Script ที่ลงท้ายด้วย /exec');
+    merr('');
+    run($('mGo'),async()=>{
+      await api('qs_save_settings',{p_token:tok,p_deadline_day:S.settings.deadlineDay,p_mail_url:url,p_mail_secret:$('sSecret').value.trim()});
+      await loadState();setFlash('ok','บันทึกการตั้งค่าอีเมลแล้ว');render();
+    },merr);
+  };
+  if($('lGo'))$('lGo').onclick=()=>{
+    const to=$('lTo').value.replace(/\s/g,''),tk=$('lTok').value.trim();
+    if(to&&!/^([UCR][0-9a-f]{32})(,[UCR][0-9a-f]{32})*$/.test(to))return lerr('ผู้รับต้องเป็น User ID (ขึ้นต้น U) หรือ Group ID (ขึ้นต้น C) ยาว 33 ตัวอักษร คั่นด้วยจุลภาค');
+    if(!tk&&!S.settings.lineConfigured)return lerr('วาง Channel access token ก่อน');
+    lerr('');
+    run($('lGo'),async()=>{
+      await api('qs_save_line',{p_token:tok,p_line_to:to,p_line_token:tk});
+      await loadState();setFlash('ok','บันทึกการตั้งค่า LINE แล้ว');render();
+    },lerr);
+  };
+  if($('lTest'))$('lTest').onclick=()=>{
+    if(!S.settings.lineConfigured)return lerr('ใส่ Channel access token แล้วกดบันทึก LINE ก่อน');
+    lerr('');
+    run($('lTest'),async()=>{
+      const r=await api('qs_test_line',{p_token:tok});await loadState();
+      if(r&&r.status==='sent')setFlash('ok','ส่งข้อความทดสอบเข้า LINE แล้ว ตรวจใน LINE ได้เลย');
+      else setFlash('err','ส่ง LINE ไม่สำเร็จ: '+((r&&r.err)||'ไม่ทราบสาเหตุ'));
+      render();
+    },lerr);
+  };
+  if($('lDigest'))$('lDigest').onclick=()=>{
+    if(!S.settings.lineConfigured)return lerr('ใส่ Channel access token แล้วกดบันทึก LINE ก่อน');
+    lerr('');
+    run($('lDigest'),async()=>{
+      const r=await api('qs_test_digest',{p_token:tok});await loadState();
+      if(r&&r.status==='sent')setFlash('ok','ส่งสรุป 24 ชม. ล่าสุดเข้า LINE แล้ว (เลื่อน '+(r.postpone||0)+' · ยกเลิก '+(r.cancel||0)+')');
+      else setFlash('err','ส่งสรุปไม่สำเร็จ: '+((r&&r.err)||'ไม่ทราบสาเหตุ'));
+      render();
+    },lerr);
+  };
   if($('sTest'))$('sTest').onclick=()=>{
-    if(!S.settings.mailUrl)return serr('ใส่ลิงก์เว็บแอปแล้วกดบันทึกก่อน');
-    serr('');
+    if(!S.settings.mailUrl)return merr('ใส่ลิงก์เว็บแอปแล้วกดบันทึกอีเมลก่อน');
+    merr('');
     run($('sTest'),async()=>{
       const r=await api('qs_test_mail',{p_token:tok});await loadState();
       if(r&&r.status==='sent')setFlash('ok','ส่งอีเมลทดสอบแล้ว ตรวจกล่องจดหมายผู้จัดการ');
       else if(r&&r.status==='failed')setFlash('err','ส่งอีเมลทดสอบไม่สำเร็จ: '+(r.err||'ไม่ทราบสาเหตุ'));
-      else setFlash('ok','บันทึกไว้ในกล่องอีเมลแล้ว แต่ยังไม่ได้ส่งผ่าน Gmail');
+      else setFlash('ok','บันทึกไว้แล้ว แต่ยังไม่ได้ส่งผ่าน Gmail');
       render();
-    },serr);
+    },merr);
   };
   if($('xGo'))$('xGo').onclick=()=>exportXlsx($('xBiz').value).catch(e=>{$('xMsg').textContent='สร้างไฟล์ไม่สำเร็จ: '+(e.message||e.code||e)});
 }
