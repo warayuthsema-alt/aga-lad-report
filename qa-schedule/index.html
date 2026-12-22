@@ -745,7 +745,11 @@ function vSet(){
   <section class="card" style="max-width:520px"><h2>แจ้งเตือนทาง LINE</h2>
   <p class="note">ส่งทันทีทุกครั้งที่ QA เลื่อนนัดหรือยกเลิกนัด และส่งสรุปวันละ 2 รอบ: 09:00 น. (ช่วงกลางคืน 17:00–09:00) และ 17:00 น. (ระหว่างวัน 09:00–17:00) ผ่าน LINE Official Account</p>
   <div style="margin-top:10px"><label for="lTok">Channel access token (long-lived)</label><input id="lTok" type="password" autocomplete="new-password" value="" placeholder="${S.settings.lineConfigured?'ไม่เปลี่ยน (ตั้งไว้แล้ว)':'วาง token จาก LINE Developers'}"></div>
-  <div style="margin-top:10px"><label for="lTo">ผู้รับ: User ID หรือ Group ID (คั่นด้วยจุลภาค)</label><input id="lTo" value="${esc(S.settings.lineTo||'')}" placeholder="เว้นว่าง = ส่งถึงทุกคนที่แอด OA เป็นเพื่อน"></div>
+  <div class="grp" style="margin-top:12px"><strong>แจ้งเตือนในกลุ่ม: ${(n=>n?'เชื่อมแล้ว '+n+' กลุ่ม':'ยังไม่ได้เชื่อมกลุ่ม')((S.settings.lineTo||'').split(',').filter(x=>/^[CR]/.test(x)).length)}</strong>
+  <p class="note">เชิญ QA-AGA เข้ากลุ่ม LINE แล้วสร้างรหัสและส่งรหัสนั้นในกลุ่ม</p>
+  <button id="lPair" style="margin-top:8px">สร้างรหัสเชื่อมกลุ่ม</button>
+  <div id="lPairBox" role="status"></div></div>
+  <div style="margin-top:10px"><label for="lTo">ผู้รับ: Group ID หรือ User ID (ระบบเติมให้เมื่อเชื่อมกลุ่ม)</label><input id="lTo" value="${esc(S.settings.lineTo||'')}" placeholder="เว้นว่าง = ส่งถึงทุกคนที่แอด OA เป็นเพื่อน"></div>
   <p class="note">User ID ของตัวเองดูได้ที่ LINE Developers > ช่อง Messaging API > Basic settings > Your user ID (ขึ้นต้นด้วย U)</p>
   <p id="lErr" class="msg err" hidden></p>
   <div class="row" style="margin-top:12px"><button class="pri" id="lGo">บันทึก LINE</button><button id="lTest">ส่งข้อความทดสอบ</button><button id="lDigest">ส่งสรุปตัวอย่างตอนนี้</button></div></section>
@@ -853,6 +857,21 @@ function bindMgr(){
     run($('lGo'),async()=>{
       await api('qs_save_line',{p_token:tok,p_line_to:to,p_line_token:tk});
       await loadState();setFlash('ok','บันทึกการตั้งค่า LINE แล้ว');render();
+    },lerr);
+  };
+  if($('lPair'))$('lPair').onclick=()=>{
+    lerr('');
+    run($('lPair'),async()=>{
+      const r=await api('qs_line_pair',{p_token:tok}),before=S.settings.lineTo,box=$('lPairBox');
+      box.innerHTML=`<p style="font-size:24px;font-weight:600;margin:10px 0 0;user-select:all">${esc(r.code)}</p><p class="note">ส่งข้อความนี้ในกลุ่มภายใน ${Number(r.minutes)} นาที ใช้ได้ครั้งเดียว หน้านี้จะอัปเดตเองเมื่อเชื่อมสำเร็จ</p>`;
+      const end=Date.now()+r.minutes*60000,poll=async()=>{
+        if(!box.isConnected||!tok||Date.now()>end)return;
+        try{const st=await api('qs_state',{p_token:tok});
+          if(!box.isConnected)return;
+          if((st.settings.lineTo||'')!==before){await loadState();setFlash('ok','เชื่อมกลุ่ม LINE แล้ว');render();return}
+        }catch(e){}
+        setTimeout(poll,5000);
+      };setTimeout(poll,5000);
     },lerr);
   };
   if($('lTest'))$('lTest').onclick=()=>{
