@@ -232,6 +232,7 @@ dialog[open]::backdrop{animation:fadeIn .2s}
 const SB_URL='https://fyjdhmiajefbpsuwcyqo.supabase.co';const SB_KEY='sb_publishable_IVHuAdDVasKwZnc7FKsglw_feqTAfAK';
 {
 const BIZ={pest:'กำจัดแมลง',cleaning:'ทำความสะอาด',hygiene:'Hygiene'};
+const jobOf=a=>a.jobCustom||JOB[a.job]||a.job;
 let JOB={},JOBS=[]; /* ประเภทงานทั้งหมด (รวมที่ปิดใช้) มาจากฐานข้อมูล */
 const ST={draft:'ร่าง',submitted:'รออนุมัติ',returned:'ส่งกลับแก้ไข',approved:'อนุมัติแล้ว',done:'เสร็จ',cancelled:'ยกเลิก'};
 const MTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -265,7 +266,7 @@ async function api(fn,args){
   return j;
 }
 function applyState(st){
-  me=st.me.id;JOBS=st.jobTypes||[];JOB=Object.fromEntries(JOBS.map(j=>[j.code,j.name]));
+  me=st.me.id;JOBS=(st.jobTypes||[]).slice().sort((a,b)=>(a.code==='other')-(b.code==='other'));JOB=Object.fromEntries(JOBS.map(j=>[j.code,j.name]));
   S={today:st.today,mustPin:!!st.me.must_change_pin,
     settings:{deadlineDay:st.settings.deadlineDay,mailConfigured:!!st.settings.mailConfigured,mailUrl:st.settings.mailUrl||'',lineConfigured:!!st.settings.lineConfigured,lineTo:st.settings.lineTo||''},
     users:(st.users||[]).map(u=>({...u,email:u.email||'',locked:!!u.locked})),
@@ -291,7 +292,8 @@ function av(u,size=32){
   const bg=u.role==='manager'?'#b7791f':(BIZC[u.business]||'#5b6b64');
   return `<span class="av" aria-hidden="true" style="${st};background:${bg};font-size:${Math.round(size*.44)}px">${ini}</span>`;
 }
-const whoCell=u=>`<span class="who">${av(u,26)}<span>${esc(u.name)}</span></span>`;
+const pos=u=>u.role==='manager'?'ผู้จัดการ':(u.title||'QA');
+const whoCell=u=>`<span class="who">${av(u,26)}<span>${esc(u.name)}${pos(u)==='QOD'?' <span class="mst">QOD</span>':''}</span></span>`;
 let tab='inbox',qaMonth=null,flash=null;
 
 const today=()=>S.today||ymdOf(new Date());
@@ -322,7 +324,7 @@ function toast(kind,text){
 }
 const FOCUS_ATTR=['data-tab','data-day','data-calnav','data-edit','data-del','data-ok','data-ok1','data-ret','data-ret1','data-us','data-rp'];
 const focusSel=e=>{if(e.id)return'#'+CSS.escape(e.id);for(const a of FOCUS_ATTR)if(e.hasAttribute(a))return`[${a}="${CSS.escape(e.getAttribute(a))}"]`;return''};
-const FORM_IDS=['fn','fDate','fStart','fEnd','fJob','fCus','fNote','aId','pDate','pStart','pEnd','aText','editId'];
+const FORM_IDS=['fn','fDate','fStart','fEnd','fJob','fJobC','fCus','fNote','aId','pDate','pStart','pEnd','aText','editId'];
 const snapForm=()=>{const o={};for(const id of FORM_IDS){const el=$(id);if(el)o[id]=el.value}return o};
 const restoreForm=o=>{for(const id of FORM_IDS)if(o[id]!==undefined&&$(id))$(id).value=o[id]};
 function ringHtml(k,p){const to=+(p*100).toFixed(1),from=prevAnim[k]??0;return `<div class="ring" role="img" aria-label="สำเร็จ ${to}%" data-k="${k}" data-from="${from}" data-to="${to}" style="--p:${from}"><b aria-hidden="true">${from.toFixed(1)}%</b></div>`}
@@ -396,7 +398,7 @@ function doRender(nav){
     app.innerHTML=({setup:setupView,login:loginView,pin:pinView,retry:retryView,loading:()=>'<div class="card empty">กำลังโหลด…</div>'})[mode]();
     const b=({login:bindLogin,pin:bindPin,retry:bindRetry})[mode];if(b)b();
   }else{
-    $('who').textContent=u.role==='manager'?'ผู้จัดการ · ดูแลทั้ง 3 ธุรกิจ':'QA ธุรกิจ'+BIZ[u.business];
+    $('who').textContent=u.role==='manager'?'ผู้จัดการ · ดูแลทั้ง 3 ธุรกิจ':pos(u)+' ธุรกิจ'+BIZ[u.business];
     $('whoR').textContent=u.name+' ('+u.id+')';$('avBtn').innerHTML=av(u,40);$('avBtn').hidden=false;
     if(u.role==='manager')sheetOpen=false;
     app.innerHTML=u.role==='manager'?mgrView():qaView(u);
@@ -508,9 +510,9 @@ function qaView(u){
   const days=Math.round((new Date(dl)-new Date(today()))/864e5);
   const dlTxt=today()<=dl?`ส่งแผนเดือนนี้ได้ถึง ${thDate(dl)} (อีก ${days} วัน)`:(unlocked(u.id,m)?`เลยวันตัดรอบ ${thDate(dl)} แล้ว แต่ผู้จัดการปลดล็อกให้ ส่งได้ (จะถูกบันทึกว่าส่งล่าช้า)`:`ปิดรับแผนแล้วตั้งแต่ ${thDate(dl)} ขอให้ผู้จัดการปลดล็อกหากต้องเพิ่มนัด`);
   const active=mine.filter(a=>a.status==='approved').sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
-  const actOpts=active.map(a=>`<option value="${a.id}">${esc(thDate(a.date)+' '+a.start+' · '+JOB[a.job]+' · '+a.customer)}</option>`).join('');
+  const actOpts=active.map(a=>`<option value="${a.id}">${esc(thDate(a.date)+' '+a.start+' · '+jobOf(a)+' · '+a.customer)}</option>`).join('');
   const st=stats(list);
-  const rows=list.map(a=>`<tr><td>${thDate(a.date)}</td><td>${a.start}${a.end?'–'+a.end:''}</td><td>${esc(JOB[a.job])}</td><td>${esc(a.customer)}${a.note?`<div class="note">${esc(a.note)}</div>`:''}${a.status==='returned'?`<div class="note" style="color:var(--warn)">เหตุผลที่ส่งกลับ: ${esc(a.returnReason)}</div>`:''}${a.status==='cancelled'?`<div class="note">เหตุผล: ${esc(a.cancelReason)}</div>`:''}${a.status==='done'&&a.result?`<div class="note">ผล: ${esc(a.result)}</div>`:''}</td><td>${badge(a.status)}${a.postpone?` <span class="note">เลื่อน ${a.postpone} ครั้ง</span>`:''}${a.late?' <span class="note">ส่งล่าช้า</span>':''}</td><td>${['draft','returned'].includes(a.status)&&edit?`<button class="sm" data-edit="${a.id}">แก้ไข</button> <button class="sm" data-del="${a.id}">ลบ</button>`:''}</td></tr>`).join('');
+  const rows=list.map(a=>`<tr><td>${thDate(a.date)}</td><td>${a.start}${a.end?'–'+a.end:''}</td><td>${esc(jobOf(a))}</td><td>${esc(a.customer)}${a.note?`<div class="note">${esc(a.note)}</div>`:''}${a.status==='returned'?`<div class="note" style="color:var(--warn)">เหตุผลที่ส่งกลับ: ${esc(a.returnReason)}</div>`:''}${a.status==='cancelled'?`<div class="note">เหตุผล: ${esc(a.cancelReason)}</div>`:''}${a.status==='done'&&a.result?`<div class="note">ผล: ${esc(a.result)}</div>`:''}</td><td>${badge(a.status)}${a.postpone?` <span class="note">เลื่อน ${a.postpone} ครั้ง</span>`:''}${a.late?' <span class="note">ส่งล่าช้า</span>':''}</td><td>${['draft','returned'].includes(a.status)&&edit?`<button class="sm" data-edit="${a.id}">แก้ไข</button> <button class="sm" data-del="${a.id}">ลบ</button>`:''}</td></tr>`).join('');
   return `<section class="card">
     <div class="row"><div style="flex:0 1 220px"><label for="qm">เดือนของแผน</label><input type="month" id="qm" value="${m}"></div>
     <div style="flex:3 1 300px"><p class="note" style="font-size:15px;color:${edit?'var(--ink)':'var(--bad)'}">${dlTxt}</p></div></div>${msg()}
@@ -522,7 +524,8 @@ function qaView(u){
     <div id="fNew">
       <input type="hidden" id="editId">
       <div class="row" style="margin-top:10px"><div><label for="fDate">วันที่</label><input type="date" id="fDate"></div><div><label for="fStart">เวลาเริ่ม</label><input type="time" id="fStart" value="09:00"></div><div><label for="fEnd">เวลาสิ้นสุด</label><input type="time" id="fEnd" value="11:00"></div></div>
-      <div style="margin-top:10px"><label for="fJob">ประเภทงาน</label><select id="fJob">${opt(Object.fromEntries(JOBS.filter(j=>j.active).map(j=>[j.code,j.name])),'','เลือกประเภทงาน')}</select></div>
+      <div style="margin-top:10px"><label for="fJob">ประเภทงาน</label><select id="fJob">${opt(Object.fromEntries(JOBS.filter(j=>j.active).map(j=>[j.code,j.code==='other'?j.name+' (พิมพ์เอง)':j.name])),'','เลือกประเภทงาน')}</select></div>
+      <div id="fJobCBox" style="margin-top:10px" hidden><label for="fJobC">พิมพ์ประเภทงาน</label><input id="fJobC" maxlength="40" placeholder="เช่น ตรวจซ้ำหลังแก้ไข"></div>
       <div style="margin-top:10px"><label for="fCus">ลูกค้า / สถานที่</label><input id="fCus" maxlength="120" placeholder="เช่น โรงแรม เดอะ ริเวอร์ สาขารัชดา"></div>
       <div style="margin-top:10px"><label for="fNote">หมายเหตุ</label><textarea id="fNote" maxlength="300"></textarea></div>
     </div>
@@ -564,7 +567,7 @@ function calHtml(m,list,showQa){
     const day=m+'-'+pad(d),its=(by[day]||[]).sort(sortT),wd=(first+d-1)%7;
     const isDl=d===S.settings.deadlineDay;
     h+=`<button class="cd${wd===0||wd===6?' we':''}${isDl?' dl':''}${day===today()?' td':''}" data-day="${day}" aria-pressed="${day===calSel}" aria-label="${thDate(day)} ${its.length} นัด${isDl?' วันตัดรอบส่งแผน':''}"><span class="n">${d}</span>${isDl?`<span class="dlt">ตัดรอบแผน ${MTH[Number(addMonth(m,1).slice(5))-1]}</span>`:''}`+
-      its.slice(0,3).map(a=>`<span class="chip b-${a.status}" title="${esc(a.start+' '+JOB[a.job]+' · '+a.customer)}">${showQa?esc(user(a.qa).name.replace(/^คุณ/,'')):a.start+' '+esc(JOB[a.job])}</span>`).join('')+
+      its.slice(0,3).map(a=>`<span class="chip b-${a.status}" title="${esc(a.start+' '+jobOf(a)+' · '+a.customer)}">${showQa?esc(user(a.qa).name.replace(/^คุณ/,'')):a.start+' '+esc(jobOf(a))}</span>`).join('')+
       (its.length>3?`<span class="more">+${its.length-3} นัด</span>`:'')+
       `<span class="dots">${its.map(a=>`<i class="b-${a.status}"></i>`).join('')}</span></button>`;
   }
@@ -574,7 +577,7 @@ function calHtml(m,list,showQa){
 function dayHtml(){
   if(!calSel)return'';
   const its=calData.list.filter(a=>a.date===calSel).sort(sortT);
-  return `<h3>${thDate(calSel)} · ${its.length} นัด</h3>`+(its.length?`<div class="scroll"><table class="stack"><thead><tr><th>เวลา</th>${calData.qa?'<th>QA</th>':''}<th>ประเภท</th><th>ลูกค้า / สถานที่</th><th>สถานะ</th></tr></thead><tbody>${its.map(a=>`<tr><td>${a.start}${a.end?'–'+a.end:''}</td>${calData.qa?`<td>${whoCell(user(a.qa))}<div class="note">${BIZ[a.biz]}</div></td>`:''}<td>${esc(JOB[a.job])}</td><td>${esc(a.customer)}</td><td>${badge(a.status)}${a.postpone?` <span class="note">เลื่อน ${a.postpone}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">ไม่มีนัดหมายในวันนี้</p>');
+  return `<h3>${thDate(calSel)} · ${its.length} นัด</h3>`+(its.length?`<div class="scroll"><table class="stack"><thead><tr><th>เวลา</th>${calData.qa?'<th>QA</th>':''}<th>ประเภท</th><th>ลูกค้า / สถานที่</th><th>สถานะ</th></tr></thead><tbody>${its.map(a=>`<tr><td>${a.start}${a.end?'–'+a.end:''}</td>${calData.qa?`<td>${whoCell(user(a.qa))}<div class="note">${BIZ[a.biz]}</div></td>`:''}<td>${esc(jobOf(a))}</td><td>${esc(a.customer)}</td><td>${badge(a.status)}${a.postpone?` <span class="note">เลื่อน ${a.postpone}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">ไม่มีนัดหมายในวันนี้</p>');
 }
 function bindCal(onNav){
   for(const b of document.querySelectorAll('[data-calnav]'))b.onclick=()=>{calDir=Number(b.dataset.calnav);onNav(calDir)};
@@ -599,11 +602,12 @@ function bindQa(u){
   $('fab').onclick=()=>{if($('fn').value==='new'&&!$('fDate').value&&calSel&&calSel>=today())$('fDate').value=calSel;setSheet(true)};
   $('sheetX').onclick=()=>setSheet(false,true);$('sheetBk').onclick=()=>setSheet(false,true);
   const fnSel=$('fn');
-  const sw=()=>{const f=fnSel.value;$('fNew').hidden=f!=='new';$('fAct').hidden=f==='new';$('fPost').hidden=f!=='postpone';
+  const sw=()=>{const f=fnSel.value;$('fJobCBox').hidden=$('fJob').value!=='other';$('fNew').hidden=f!=='new';$('fAct').hidden=f==='new';$('fPost').hidden=f!=='postpone';
     $('aLabel').textContent=f==='done'?'สรุปผลการตรวจ':'เหตุผล';
-    $('aHint').textContent=f==='postpone'?'ระบบจะส่งอีเมลแจ้งผู้จัดการทุกครั้งที่เลื่อนนัด':f==='done'?'ปิดงานได้เมื่อถึงวันนัดแล้ว':'ยกเลิกแล้วจะนับว่าไม่สำเร็จ';
+    $('aHint').textContent=f==='postpone'?'ระบบจะแจ้งเตือนทาง LINE ทุกครั้งที่เลื่อนนัด':f==='done'?'ปิดงานได้เมื่อถึงวันนัดแล้ว':'ยกเลิกแล้วจะนับว่าไม่สำเร็จ';
     $('fSave').textContent=f==='new'?($('editId').value?'บันทึกการแก้ไข':'บันทึกเป็นร่าง'):f==='postpone'?'เลื่อนนัดและแจ้งผู้จัดการ':f==='done'?'ปิดงาน':'ยกเลิกนัด';};
   fnSel.onchange=sw;sw();
+  $('fJob').onchange=()=>{sw();if($('fJob').value==='other')$('fJobC').focus()};
   const err=t=>{$('fErr').hidden=!t;$('fErr').textContent=t||''};
   for(const el of document.querySelectorAll('#app input,#app select,#app textarea'))el.addEventListener('input',()=>err(''));
   $('fSave').onclick=()=>{
@@ -611,13 +615,15 @@ function bindQa(u){
     if(f==='new'){
       const d=$('fDate').value,s=$('fStart').value,e=$('fEnd').value,j=$('fJob').value,c=$('fCus').value.trim();
       if(!d||!s||!j||!c)return err('กรอกวันที่ เวลาเริ่ม ประเภทงาน และลูกค้าให้ครบ');
+      const jc=$('fJobC').value.trim();
+      if(j==='other'&&!jc)return err('พิมพ์ประเภทงานก่อนบันทึก');
       if(e&&e<=s)return err('เวลาสิ้นสุดต้องหลังเวลาเริ่ม');
       const m=d.slice(0,7);
       if(!canEdit(u.id,m))return err(`แผนเดือน${thMonth(m)} ปิดรับแล้ว (ตัดรอบ ${thDate(deadline(m))}) ขอให้ผู้จัดการปลดล็อก`);
       if(d<today())return err('วันที่นัดต้องไม่ย้อนหลัง');
       const id=Number($('editId').value)||null,note=$('fNote').value.trim();
       return run($('fSave'),async()=>{
-        await api('qs_save_appt',{p_token:tok,p_id:id,p_job:j,p_date:d,p_start:s,p_end:e||null,p_customer:c,p_note:note});
+        await api('qs_save_appt',{p_token:tok,p_id:id,p_job:j,p_date:d,p_start:s,p_end:e||null,p_customer:c,p_note:note,p_job_custom:j==='other'?jc:null});
         await loadState();qaMonth=m;
         setFlash('ok',id?'แก้ไขนัดหมายแล้ว':'บันทึกเป็นร่างแล้ว อย่าลืมกด "ส่งแผนให้ผู้จัดการ"');finish();
       },err);
@@ -645,7 +651,7 @@ function bindQa(u){
   };
   for(const b of document.querySelectorAll('[data-edit]'))b.onclick=()=>{
     const a=S.appts.find(x=>x.id===Number(b.dataset.edit));fnSel.value='new';$('editId').value=a.id;
-    $('fDate').value=a.date;$('fStart').value=a.start;$('fEnd').value=a.end||'';$('fJob').value=a.job;$('fCus').value=a.customer;$('fNote').value=a.note||'';sw();if(MQ.matches)setSheet(true);$('fDate').focus();
+    $('fDate').value=a.date;$('fStart').value=a.start;$('fEnd').value=a.end||'';$('fJob').value=a.job;$('fJobC').value=a.jobCustom||'';$('fCus').value=a.customer;$('fNote').value=a.note||'';sw();if(MQ.matches)setSheet(true);$('fDate').focus();
   };
   for(const b of document.querySelectorAll('[data-del]'))b.onclick=()=>ask('ลบนัดหมายร่างนี้?','ลบแล้วกู้คืนไม่ได้',false,()=>run(null,async()=>{await api('qs_delete_appt',{p_token:tok,p_id:Number(b.dataset.del)});await loadState();setFlash('ok','ลบแล้ว');render()}));
   $('submit').onclick=()=>{
@@ -678,7 +684,7 @@ function vInbox(){
     return `<section class="grp"><header><div><h3 class="who">${av(u,34)}${esc(u.name)} (${u.id}) · ${BIZ[u.business]||'-'}</h3><span class="note">แผน${thMonth(m)} · ${list.length} รายการ${list.some(a=>a.late)?' · <b style="color:var(--bad)">ส่งล่าช้า</b>':''}</span></div>
     <div class="row"><button class="sm" data-ret="${k}">ส่งกลับแก้ไขทั้งชุด</button><button class="sm pri" data-ok="${k}">อนุมัติทั้งชุด</button></div></header>
     <div class="scroll"><table class="stack"><thead><tr><th>วันที่</th><th>เวลา</th><th>ประเภท</th><th>ลูกค้า / สถานที่</th><th></th></tr></thead><tbody>
-    ${list.map(a=>`<tr><td>${thDate(a.date)}</td><td>${a.start}${a.end?'–'+a.end:''}</td><td>${esc(JOB[a.job])}</td><td>${esc(a.customer)}${a.note?`<div class="note">${esc(a.note)}</div>`:''}</td><td style="white-space:nowrap"><button class="sm" data-ret1="${a.id}">ส่งกลับ</button> <button class="sm" data-ok1="${a.id}">อนุมัติ</button></td></tr>`).join('')}</tbody></table></div></section>`}).join('');
+    ${list.map(a=>`<tr><td>${thDate(a.date)}</td><td>${a.start}${a.end?'–'+a.end:''}</td><td>${esc(jobOf(a))}</td><td>${esc(a.customer)}${a.note?`<div class="note">${esc(a.note)}</div>`:''}</td><td style="white-space:nowrap"><button class="sm" data-ret1="${a.id}">ส่งกลับ</button> <button class="sm" data-ok1="${a.id}">อนุมัติ</button></td></tr>`).join('')}</tbody></table></div></section>`}).join('');
 }
 function filtered(){return S.appts.filter(a=>a.month===mf.month&&(!mf.biz||a.biz===mf.biz)&&(!mf.qa||a.qa===mf.qa)&&(!mf.status||a.status===mf.status))}
 function filterBar(withQa,withStatus){
@@ -691,7 +697,7 @@ function vTable(){
   const list=filtered().sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
   return `<section class="card">${filterBar(true,true)}
   ${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>วันที่</th><th>เวลา</th><th>QA</th><th>ธุรกิจ</th><th>ประเภท</th><th>ลูกค้า / สถานที่</th><th>สถานะ</th></tr></thead><tbody>
-  ${list.map(a=>`<tr><td>${thDate(a.date)}</td><td>${a.start}</td><td>${esc(user(a.qa).name)}</td><td>${BIZ[a.biz]}</td><td>${esc(JOB[a.job])}</td><td>${esc(a.customer)}${a.status==='cancelled'?`<div class="note">ยกเลิก: ${esc(a.cancelReason)}</div>`:''}</td><td>${badge(a.status)}${a.postpone?` <span class="note">เลื่อน ${a.postpone}</span>`:''}${a.late?' <span class="note">ส่งล่าช้า</span>':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">ไม่มีนัดหมายตามตัวกรอง — ลองเปลี่ยนเดือน ธุรกิจ หรือสถานะด้านบน</p>'}</section>
+  ${list.map(a=>`<tr><td>${thDate(a.date)}</td><td>${a.start}</td><td>${esc(user(a.qa).name)}</td><td>${BIZ[a.biz]}</td><td>${esc(jobOf(a))}</td><td>${esc(a.customer)}${a.status==='cancelled'?`<div class="note">ยกเลิก: ${esc(a.cancelReason)}</div>`:''}</td><td>${badge(a.status)}${a.postpone?` <span class="note">เลื่อน ${a.postpone}</span>`:''}${a.late?' <span class="note">ส่งล่าช้า</span>':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">ไม่มีนัดหมายตามตัวกรอง — ลองเปลี่ยนเดือน ธุรกิจ หรือสถานะด้านบน</p>'}</section>
   <section class="card"><h2>ปลดล็อกการส่งแผนหลังวันตัดรอบ</h2><p class="note">ใช้เมื่อ QA ต้องเพิ่มหรือแก้นัดหลังวันที่ ${S.settings.deadlineDay} แผนที่ส่งหลังตัดรอบจะถูกบันทึกว่า "ส่งล่าช้า"</p>
   <div class="row" style="margin-top:10px"><div><label for="ulQ">QA</label><select id="ulQ">${qaOpts('','ทุกคน')}</select></div><div><label for="ulM">เดือนของแผน</label><input type="month" id="ulM" value="${mf.month}"></div><div style="flex:0 0 auto"><button class="pri" id="ulGo">ปลดล็อก</button></div></div>
   ${S.unlocks.length?`<p class="note" style="margin-top:10px">ปลดล็อกแล้ว: ${S.unlocks.map(u=>esc((u.qa==='*'?'ทุกคน':u.qa)+' · '+thMonth(u.month))).join(', ')}</p>`:''}</section>`;
@@ -715,9 +721,10 @@ function vDash(){
 function vUsers(){
   return `<section class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2>ผู้ใช้งาน (${S.users.length})</h2><button class="pri" id="uAdd">เพิ่ม QA</button></div>
   <p class="note">กำหนดธุรกิจให้ QA ก่อนส่งบัญชีให้ผู้ใช้งาน · ปิดใช้งานแทนการลบ เพื่อเก็บประวัติและสถิติไว้</p>
-  <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>รหัส</th><th>ชื่อ</th><th>ธุรกิจ</th><th>อีเมล</th><th>ใช้งาน</th><th></th></tr></thead><tbody>
-  ${S.users.map(u=>`<tr><td><span class="who">${av(u,34)}${u.id}</span><div class="note">${u.role==='manager'?'ผู้จัดการ':'QA'}${u.locked?' <span class="badge b-cancelled">ล็อกชั่วคราว</span>':''}</div></td>
+  <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>รหัส</th><th>ชื่อ</th><th>ตำแหน่ง</th><th>ธุรกิจ</th><th>อีเมล</th><th>ใช้งาน</th><th></th></tr></thead><tbody>
+  ${S.users.map(u=>`<tr><td><span class="who">${av(u,34)}${u.id}</span><div class="note">${pos(u)}${u.locked?' <span class="badge b-cancelled">ล็อกชั่วคราว</span>':''}</div></td>
    <td><input id="un-${u.id}" value="${esc(u.name)}" aria-label="ชื่อ ${u.id}" maxlength="80"></td>
+   <td>${u.role==='qa'?`<select id="ut-${u.id}" aria-label="ตำแหน่ง ${u.id}">${opt({QA:'QA',QOD:'QOD'},pos(u))}</select>`:'ผู้จัดการ'}</td>
    <td>${u.role==='qa'?`<select id="ub-${u.id}" aria-label="ธุรกิจ ${u.id}">${opt(BIZ,u.business||'','ยังไม่กำหนด')}</select>`:'ทั้ง 3 ธุรกิจ'}</td>
    <td><input id="ue-${u.id}" type="email" value="${esc(u.email)}" aria-label="อีเมล ${u.id}" placeholder="name@advancegroupasia.com"></td>
    <td>${u.id===me?'ใช่':`<input type="checkbox" id="ua-${u.id}" ${u.active?'checked':''} aria-label="ใช้งาน ${u.id}" style="width:24px;min-height:24px">`}</td>
@@ -744,12 +751,12 @@ function vSet(){
   <p id="sErr" class="msg err" hidden></p>
   <div class="row" style="margin-top:12px"><button class="pri" id="sGo">บันทึกวันตัดรอบ</button></div></section>
   <section class="card" style="max-width:520px"><h2>ประเภทงาน</h2>
-  <p class="note">รายการที่ QA เลือกตอนนัดหมาย ปิดใช้แล้วจะไม่ขึ้นให้เลือก แต่นัดเดิมและสถิติยังอยู่ แก้ชื่อแล้วนัดเดิมจะเปลี่ยนชื่อตาม</p>
+  <p class="note">รายการที่เลือกได้ตอนนัดหมาย ข้อ “อื่นๆ” ให้พิมพ์ประเภทงานเอง ปิดใช้แล้วจะไม่ขึ้นให้เลือก แต่นัดเดิมและสถิติยังอยู่ แก้ชื่อแล้วนัดเดิมจะเปลี่ยนชื่อตาม</p>
   ${JOBS.map(j=>`<div class="jrow"><input id="jn-${esc(j.code)}" value="${esc(j.name)}" maxlength="30" aria-label="ชื่อประเภทงาน ${esc(j.name)}"><label><input type="checkbox" id="ja-${esc(j.code)}" ${j.active?'checked':''}> ใช้งาน</label><button class="sm" data-js="${esc(j.code)}">บันทึก</button></div>`).join('')}
   <div class="jrow"><input id="jNew" maxlength="30" placeholder="ชื่อประเภทงานใหม่" aria-label="ชื่อประเภทงานใหม่"><button class="pri" id="jAdd">เพิ่ม</button></div>
   <p id="jErr" class="msg err" hidden></p></section>
   <section class="card" style="max-width:520px"><h2>แจ้งเตือนทาง LINE</h2>
-  <p class="note">ส่งทันทีทุกครั้งที่ QA เลื่อนนัดหรือยกเลิกนัด และส่งสรุปวันละ 2 รอบ: 09:00 น. (ช่วงกลางคืน 17:00–09:00) และ 17:00 น. (ระหว่างวัน 09:00–17:00) ผ่าน LINE Official Account</p>
+  <p class="note">ส่งทันทีทุกครั้งที่ QA เลื่อนนัดหรือยกเลิกนัด และส่งสรุปวันละ 2 รอบ: 09:00 น. (ช่วงกลางคืน 17:00–09:00) และ 17:00 น. (ระหว่างวัน 09:00–17:00) รอบที่ไม่มีรายการจะไม่ส่ง</p>
   <div style="margin-top:10px"><label for="lTok">Channel access token (long-lived)</label><input id="lTok" type="password" autocomplete="new-password" value="" placeholder="${S.settings.lineConfigured?'ไม่เปลี่ยน (ตั้งไว้แล้ว)':'วาง token จาก LINE Developers'}"></div>
   <div class="grp" style="margin-top:12px"><strong>แจ้งเตือนในกลุ่ม: ${(n=>n?'เชื่อมแล้ว '+n+' กลุ่ม':'ยังไม่ได้เชื่อมกลุ่ม')((S.settings.lineTo||'').split(',').filter(x=>/^[CR]/.test(x)).length)}</strong>
   <p class="note">เชิญ QA-AGA เข้ากลุ่ม LINE แล้วสร้างรหัสและส่งรหัสนั้นในกลุ่ม</p>
@@ -821,7 +828,7 @@ function bindMgr(){
     if(!n)return toast('err','ชื่อห้ามว่าง');
     if(e&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return toast('err','รูปแบบอีเมลไม่ถูกต้อง: '+e);
     run(b,async()=>{
-      await api('qs_save_user',{p_token:tok,p_id:u.id,p_name:n,p_business:u.role==='qa'?($('ub-'+u.id).value||null):null,p_email:e,p_active:$('ua-'+u.id)?$('ua-'+u.id).checked:true});
+      await api('qs_save_user',{p_token:tok,p_id:u.id,p_name:n,p_business:u.role==='qa'?($('ub-'+u.id).value||null):null,p_email:e,p_active:$('ua-'+u.id)?$('ua-'+u.id).checked:true,p_title:u.role==='qa'?$('ut-'+u.id).value:'QA'});
       await loadState();setFlash('ok','บันทึกข้อมูล '+u.id+' แล้ว');render();
     });
   };
@@ -944,7 +951,8 @@ function chartPng(title,items){
     g.fillStyle='#13201b';g.font='600 17px '+F;g.fillText((p*100).toFixed(1)+'%',x0+bw+12,y+16);g.textBaseline='alphabetic'});
   return{b64:c.toDataURL('image/png'),w:W,h:H};
 }
-const HEAD=['QA','รหัส','นัดที่อนุมัติ','เสร็จ','ค้าง','เลื่อน (ครั้ง)','ยกเลิก','% สำเร็จ'];
+const xName=u=>u.name+(pos(u)==='QOD'?' (QOD)':'');
+const HEAD=['ชื่อ','รหัส','นัดที่อนุมัติ','เสร็จ','ค้าง','เลื่อน (ครั้ง)','ยกเลิก','% สำเร็จ'];
 function styleHead(row){row.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF024834'}};c.alignment={vertical:'middle',horizontal:'center',wrapText:true}});row.height=30}
 function addImg(wb,ws,img,col,row){const id=wb.addImage({base64:img.b64,extension:'png'});const s=.6;ws.addImage(id,{tl:{col,row},ext:{width:img.w*s,height:img.h*s}})}
 async function exportXlsx(biz){
@@ -966,14 +974,14 @@ async function exportXlsx(biz){
     const ws=wb.addWorksheet(BIZ[k]);ws.columns=[{width:22},{width:10},{width:14},{width:10},{width:10},{width:14},{width:10},{width:12}];
     ws.addRow([`ธุรกิจ${BIZ[k]} · ${thMonth(m)}`]).font={bold:true,size:16};ws.addRow([]);styleHead(ws.addRow(HEAD));
     const qs=S.users.filter(u=>u.role==='qa'&&u.business===k).map(u=>[u,stats(all.filter(a=>a.qa===u.id))]).sort((a,b)=>b[1].pct-a[1].pct);
-    qs.forEach(([u,s])=>{const r=ws.addRow([u.name,u.id,s.total,s.done,s.pending,s.post,s.cancel,s.pct]);r.getCell(8).numFmt='0.0%'});
+    qs.forEach(([u,s])=>{const r=ws.addRow([xName(u),u.id,s.total,s.done,s.pending,s.post,s.cancel,s.pct]);r.getCell(8).numFmt='0.0%'});
     const s=stats(all.filter(a=>a.biz===k)),r=ws.addRow(['รวมธุรกิจ','',s.total,s.done,s.pending,s.post,s.cancel,s.pct]);r.font={bold:true};r.getCell(8).numFmt='0.0%';
-    const items=qs.filter(x=>x[1].total).map(([u,s])=>[u.name,s.pct]);
+    const items=qs.filter(x=>x[1].total).map(([u,s])=>[xName(u),s.pct]);
     if(items.length)addImg(wb,ws,chartPng(`% สำเร็จรายบุคคล · ${BIZ[k]}`,items),9,0);else ws.addRow(['ยังไม่มีนัดที่อนุมัติในเดือนนี้']);
   }
   const d=wb.addWorksheet('รายละเอียด');d.columns=[{width:14},{width:12},{width:20},{width:14},{width:12},{width:32},{width:14},{width:10},{width:30}];
   styleHead(d.addRow(['วันที่','เวลา','QA','ธุรกิจ','ประเภทงาน','ลูกค้า / สถานที่','สถานะ','เลื่อน','หมายเหตุ / ผล / เหตุผล']));
-  all.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).forEach(a=>d.addRow([thDate(a.date),a.start+(a.end?'–'+a.end:''),user(a.qa).name,BIZ[a.biz],JOB[a.job],a.customer,ST[a.status]+(a.late?' (ส่งล่าช้า)':''),a.postpone||0,a.result||a.cancelReason||a.returnReason||a.note||'']));
+  all.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).forEach(a=>d.addRow([thDate(a.date),a.start+(a.end?'–'+a.end:''),xName(user(a.qa)),BIZ[a.biz],jobOf(a),a.customer,ST[a.status]+(a.late?' (ส่งล่าช้า)':''),a.postpone||0,a.result||a.cancelReason||a.returnReason||a.note||'']));
   d.views=[{state:'frozen',ySplit:1}];
   const buf=await wb.xlsx.writeBuffer(),name=`สรุป QA ${biz?BIZ[biz]+' ':''}${m}.xlsx`,blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   const dl=window.claude?.use?await window.claude.use('downloads'):null;
