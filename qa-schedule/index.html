@@ -292,8 +292,8 @@ function av(u,size=32){
   const bg=u.role==='manager'?'#b7791f':(BIZC[u.business]||'#5b6b64');
   return `<span class="av" aria-hidden="true" style="${st};background:${bg};font-size:${Math.round(size*.44)}px">${ini}</span>`;
 }
-const pos=u=>u.role==='manager'?'ผู้จัดการ':(u.title||'QA');
-const whoCell=u=>`<span class="who">${av(u,26)}<span>${esc(u.name)}${pos(u)==='QOD'?' <span class="mst">QOD</span>':''}</span></span>`;
+const pos=u=>u.role==='manager'?'ผู้จัดการ':'QA';
+const whoCell=u=>`<span class="who">${av(u,26)}<span>${esc(u.name)}</span></span>`;
 let tab='inbox',qaMonth=null,flash=null;
 
 const today=()=>S.today||ymdOf(new Date());
@@ -721,10 +721,9 @@ function vDash(){
 function vUsers(){
   return `<section class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2>ผู้ใช้งาน (${S.users.length})</h2><button class="pri" id="uAdd">เพิ่ม QA</button></div>
   <p class="note">กำหนดธุรกิจให้ QA ก่อนส่งบัญชีให้ผู้ใช้งาน · ปิดใช้งานแทนการลบ เพื่อเก็บประวัติและสถิติไว้</p>
-  <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>รหัส</th><th>ชื่อ</th><th>ตำแหน่ง</th><th>ธุรกิจ</th><th>อีเมล</th><th>ใช้งาน</th><th></th></tr></thead><tbody>
+  <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>รหัส</th><th>ชื่อ</th><th>ธุรกิจ</th><th>อีเมล</th><th>ใช้งาน</th><th></th></tr></thead><tbody>
   ${S.users.map(u=>`<tr><td><span class="who">${av(u,34)}${u.id}</span><div class="note">${pos(u)}${u.locked?' <span class="badge b-cancelled">ล็อกชั่วคราว</span>':''}</div></td>
    <td><input id="un-${u.id}" value="${esc(u.name)}" aria-label="ชื่อ ${u.id}" maxlength="80"></td>
-   <td>${u.role==='qa'?`<select id="ut-${u.id}" aria-label="ตำแหน่ง ${u.id}">${opt({QA:'QA',QOD:'QOD'},pos(u))}</select>`:'ผู้จัดการ'}</td>
    <td>${u.role==='qa'?`<select id="ub-${u.id}" aria-label="ธุรกิจ ${u.id}">${opt(BIZ,u.business||'','ยังไม่กำหนด')}</select>`:'ทั้ง 3 ธุรกิจ'}</td>
    <td><input id="ue-${u.id}" type="email" value="${esc(u.email)}" aria-label="อีเมล ${u.id}" placeholder="name@advancegroupasia.com"></td>
    <td>${u.id===me?'ใช่':`<input type="checkbox" id="ua-${u.id}" ${u.active?'checked':''} aria-label="ใช้งาน ${u.id}" style="width:24px;min-height:24px">`}</td>
@@ -828,7 +827,7 @@ function bindMgr(){
     if(!n)return toast('err','ชื่อห้ามว่าง');
     if(e&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return toast('err','รูปแบบอีเมลไม่ถูกต้อง: '+e);
     run(b,async()=>{
-      await api('qs_save_user',{p_token:tok,p_id:u.id,p_name:n,p_business:u.role==='qa'?($('ub-'+u.id).value||null):null,p_email:e,p_active:$('ua-'+u.id)?$('ua-'+u.id).checked:true,p_title:u.role==='qa'?$('ut-'+u.id).value:'QA'});
+      await api('qs_save_user',{p_token:tok,p_id:u.id,p_name:n,p_business:u.role==='qa'?($('ub-'+u.id).value||null):null,p_email:e,p_active:$('ua-'+u.id)?$('ua-'+u.id).checked:true});
       await loadState();setFlash('ok','บันทึกข้อมูล '+u.id+' แล้ว');render();
     });
   };
@@ -951,7 +950,6 @@ function chartPng(title,items){
     g.fillStyle='#13201b';g.font='600 17px '+F;g.fillText((p*100).toFixed(1)+'%',x0+bw+12,y+16);g.textBaseline='alphabetic'});
   return{b64:c.toDataURL('image/png'),w:W,h:H};
 }
-const xName=u=>u.name+(pos(u)==='QOD'?' (QOD)':'');
 const HEAD=['ชื่อ','รหัส','นัดที่อนุมัติ','เสร็จ','ค้าง','เลื่อน (ครั้ง)','ยกเลิก','% สำเร็จ'];
 function styleHead(row){row.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF024834'}};c.alignment={vertical:'middle',horizontal:'center',wrapText:true}});row.height=30}
 function addImg(wb,ws,img,col,row){const id=wb.addImage({base64:img.b64,extension:'png'});const s=.6;ws.addImage(id,{tl:{col,row},ext:{width:img.w*s,height:img.h*s}})}
@@ -974,14 +972,14 @@ async function exportXlsx(biz){
     const ws=wb.addWorksheet(BIZ[k]);ws.columns=[{width:22},{width:10},{width:14},{width:10},{width:10},{width:14},{width:10},{width:12}];
     ws.addRow([`ธุรกิจ${BIZ[k]} · ${thMonth(m)}`]).font={bold:true,size:16};ws.addRow([]);styleHead(ws.addRow(HEAD));
     const qs=S.users.filter(u=>u.role==='qa'&&u.business===k).map(u=>[u,stats(all.filter(a=>a.qa===u.id))]).sort((a,b)=>b[1].pct-a[1].pct);
-    qs.forEach(([u,s])=>{const r=ws.addRow([xName(u),u.id,s.total,s.done,s.pending,s.post,s.cancel,s.pct]);r.getCell(8).numFmt='0.0%'});
+    qs.forEach(([u,s])=>{const r=ws.addRow([u.name,u.id,s.total,s.done,s.pending,s.post,s.cancel,s.pct]);r.getCell(8).numFmt='0.0%'});
     const s=stats(all.filter(a=>a.biz===k)),r=ws.addRow(['รวมธุรกิจ','',s.total,s.done,s.pending,s.post,s.cancel,s.pct]);r.font={bold:true};r.getCell(8).numFmt='0.0%';
-    const items=qs.filter(x=>x[1].total).map(([u,s])=>[xName(u),s.pct]);
+    const items=qs.filter(x=>x[1].total).map(([u,s])=>[u.name,s.pct]);
     if(items.length)addImg(wb,ws,chartPng(`% สำเร็จรายบุคคล · ${BIZ[k]}`,items),9,0);else ws.addRow(['ยังไม่มีนัดที่อนุมัติในเดือนนี้']);
   }
   const d=wb.addWorksheet('รายละเอียด');d.columns=[{width:14},{width:12},{width:20},{width:14},{width:12},{width:32},{width:14},{width:10},{width:30}];
   styleHead(d.addRow(['วันที่','เวลา','QA','ธุรกิจ','ประเภทงาน','ลูกค้า / สถานที่','สถานะ','เลื่อน','หมายเหตุ / ผล / เหตุผล']));
-  all.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).forEach(a=>d.addRow([thDate(a.date),a.start+(a.end?'–'+a.end:''),xName(user(a.qa)),BIZ[a.biz],jobOf(a),a.customer,ST[a.status]+(a.late?' (ส่งล่าช้า)':''),a.postpone||0,a.result||a.cancelReason||a.returnReason||a.note||'']));
+  all.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).forEach(a=>d.addRow([thDate(a.date),a.start+(a.end?'–'+a.end:''),user(a.qa).name,BIZ[a.biz],jobOf(a),a.customer,ST[a.status]+(a.late?' (ส่งล่าช้า)':''),a.postpone||0,a.result||a.cancelReason||a.returnReason||a.note||'']));
   d.views=[{state:'frozen',ySplit:1}];
   const buf=await wb.xlsx.writeBuffer(),name=`สรุป QA ${biz?BIZ[biz]+' ':''}${m}.xlsx`,blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   const dl=window.claude?.use?await window.claude.use('downloads'):null;
