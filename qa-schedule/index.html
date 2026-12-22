@@ -115,6 +115,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
 @media(max-width:979px){.split{grid-template-columns:minmax(0,1fr)}.split>aside{position:static;order:-1;box-shadow:none}}
 .calhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.calhead h2{flex:1 1 auto}
 .calhead button{min-width:44px;padding:4px 10px;font-size:20px;line-height:1;border-radius:999px}
+.jrow{display:flex;gap:10px;align-items:center;margin-top:10px}.jrow>input{flex:1 1 0}.jrow label{display:flex;gap:6px;align-items:center;margin:0;white-space:nowrap;flex:none}.jrow label input{width:20px;height:20px;min-height:0}.jrow button{flex:none}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}
 .cal.in-r{animation:inR .2s var(--ease)}.cal.in-l{animation:inL .2s var(--ease)}
 .pane.in{animation:paneIn .18s var(--ease)}
@@ -231,7 +232,7 @@ dialog[open]::backdrop{animation:fadeIn .2s}
 const SB_URL='https://fyjdhmiajefbpsuwcyqo.supabase.co';const SB_KEY='sb_publishable_IVHuAdDVasKwZnc7FKsglw_feqTAfAK';
 {
 const BIZ={pest:'กำจัดแมลง',cleaning:'ทำความสะอาด',hygiene:'Hygiene'};
-const JOB={new:'New',renew:'Renew',topvalue:'Topvalue',internal:'Internal',document:'Document',meeting:'Meeting'};
+let JOB={},JOBS=[]; /* ประเภทงานทั้งหมด (รวมที่ปิดใช้) มาจากฐานข้อมูล */
 const ST={draft:'ร่าง',submitted:'รออนุมัติ',returned:'ส่งกลับแก้ไข',approved:'อนุมัติแล้ว',done:'เสร็จ',cancelled:'ยกเลิก'};
 const MTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const MTHF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -264,7 +265,7 @@ async function api(fn,args){
   return j;
 }
 function applyState(st){
-  me=st.me.id;
+  me=st.me.id;JOBS=st.jobTypes||[];JOB=Object.fromEntries(JOBS.map(j=>[j.code,j.name]));
   S={today:st.today,mustPin:!!st.me.must_change_pin,
     settings:{deadlineDay:st.settings.deadlineDay,mailConfigured:!!st.settings.mailConfigured,mailUrl:st.settings.mailUrl||'',lineConfigured:!!st.settings.lineConfigured,lineTo:st.settings.lineTo||''},
     users:(st.users||[]).map(u=>({...u,email:u.email||'',locked:!!u.locked})),
@@ -509,7 +510,7 @@ function qaView(u){
   const active=mine.filter(a=>a.status==='approved').sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
   const actOpts=active.map(a=>`<option value="${a.id}">${esc(thDate(a.date)+' '+a.start+' · '+JOB[a.job]+' · '+a.customer)}</option>`).join('');
   const st=stats(list);
-  const rows=list.map(a=>`<tr><td>${thDate(a.date)}</td><td>${a.start}${a.end?'–'+a.end:''}</td><td>${JOB[a.job]}</td><td>${esc(a.customer)}${a.note?`<div class="note">${esc(a.note)}</div>`:''}${a.status==='returned'?`<div class="note" style="color:var(--warn)">เหตุผลที่ส่งกลับ: ${esc(a.returnReason)}</div>`:''}${a.status==='cancelled'?`<div class="note">เหตุผล: ${esc(a.cancelReason)}</div>`:''}${a.status==='done'&&a.result?`<div class="note">ผล: ${esc(a.result)}</div>`:''}</td><td>${badge(a.status)}${a.postpone?` <span class="note">เลื่อน ${a.postpone} ครั้ง</span>`:''}${a.late?' <span class="note">ส่งล่าช้า</span>':''}</td><td>${['draft','returned'].includes(a.status)&&edit?`<button class="sm" data-edit="${a.id}">แก้ไข</button> <button class="sm" data-del="${a.id}">ลบ</button>`:''}</td></tr>`).join('');
+  const rows=list.map(a=>`<tr><td>${thDate(a.date)}</td><td>${a.start}${a.end?'–'+a.end:''}</td><td>${esc(JOB[a.job])}</td><td>${esc(a.customer)}${a.note?`<div class="note">${esc(a.note)}</div>`:''}${a.status==='returned'?`<div class="note" style="color:var(--warn)">เหตุผลที่ส่งกลับ: ${esc(a.returnReason)}</div>`:''}${a.status==='cancelled'?`<div class="note">เหตุผล: ${esc(a.cancelReason)}</div>`:''}${a.status==='done'&&a.result?`<div class="note">ผล: ${esc(a.result)}</div>`:''}</td><td>${badge(a.status)}${a.postpone?` <span class="note">เลื่อน ${a.postpone} ครั้ง</span>`:''}${a.late?' <span class="note">ส่งล่าช้า</span>':''}</td><td>${['draft','returned'].includes(a.status)&&edit?`<button class="sm" data-edit="${a.id}">แก้ไข</button> <button class="sm" data-del="${a.id}">ลบ</button>`:''}</td></tr>`).join('');
   return `<section class="card">
     <div class="row"><div style="flex:0 1 220px"><label for="qm">เดือนของแผน</label><input type="month" id="qm" value="${m}"></div>
     <div style="flex:3 1 300px"><p class="note" style="font-size:15px;color:${edit?'var(--ink)':'var(--bad)'}">${dlTxt}</p></div></div>${msg()}
@@ -521,7 +522,7 @@ function qaView(u){
     <div id="fNew">
       <input type="hidden" id="editId">
       <div class="row" style="margin-top:10px"><div><label for="fDate">วันที่</label><input type="date" id="fDate"></div><div><label for="fStart">เวลาเริ่ม</label><input type="time" id="fStart" value="09:00"></div><div><label for="fEnd">เวลาสิ้นสุด</label><input type="time" id="fEnd" value="11:00"></div></div>
-      <div style="margin-top:10px"><label for="fJob">ประเภทงาน</label><select id="fJob">${opt(JOB,'','เลือกประเภทงาน')}</select></div>
+      <div style="margin-top:10px"><label for="fJob">ประเภทงาน</label><select id="fJob">${opt(Object.fromEntries(JOBS.filter(j=>j.active).map(j=>[j.code,j.name])),'','เลือกประเภทงาน')}</select></div>
       <div style="margin-top:10px"><label for="fCus">ลูกค้า / สถานที่</label><input id="fCus" maxlength="120" placeholder="เช่น โรงแรม เดอะ ริเวอร์ สาขารัชดา"></div>
       <div style="margin-top:10px"><label for="fNote">หมายเหตุ</label><textarea id="fNote" maxlength="300"></textarea></div>
     </div>
@@ -563,7 +564,7 @@ function calHtml(m,list,showQa){
     const day=m+'-'+pad(d),its=(by[day]||[]).sort(sortT),wd=(first+d-1)%7;
     const isDl=d===S.settings.deadlineDay;
     h+=`<button class="cd${wd===0||wd===6?' we':''}${isDl?' dl':''}${day===today()?' td':''}" data-day="${day}" aria-pressed="${day===calSel}" aria-label="${thDate(day)} ${its.length} นัด${isDl?' วันตัดรอบส่งแผน':''}"><span class="n">${d}</span>${isDl?`<span class="dlt">ตัดรอบแผน ${MTH[Number(addMonth(m,1).slice(5))-1]}</span>`:''}`+
-      its.slice(0,3).map(a=>`<span class="chip b-${a.status}" title="${esc(a.start+' '+JOB[a.job]+' · '+a.customer)}">${showQa?esc(user(a.qa).name.replace(/^คุณ/,'')):a.start+' '+JOB[a.job]}</span>`).join('')+
+      its.slice(0,3).map(a=>`<span class="chip b-${a.status}" title="${esc(a.start+' '+JOB[a.job]+' · '+a.customer)}">${showQa?esc(user(a.qa).name.replace(/^คุณ/,'')):a.start+' '+esc(JOB[a.job])}</span>`).join('')+
       (its.length>3?`<span class="more">+${its.length-3} นัด</span>`:'')+
       `<span class="dots">${its.map(a=>`<i class="b-${a.status}"></i>`).join('')}</span></button>`;
   }
@@ -573,7 +574,7 @@ function calHtml(m,list,showQa){
 function dayHtml(){
   if(!calSel)return'';
   const its=calData.list.filter(a=>a.date===calSel).sort(sortT);
-  return `<h3>${thDate(calSel)} · ${its.length} นัด</h3>`+(its.length?`<div class="scroll"><table class="stack"><thead><tr><th>เวลา</th>${calData.qa?'<th>QA</th>':''}<th>ประเภท</th><th>ลูกค้า / สถานที่</th><th>สถานะ</th></tr></thead><tbody>${its.map(a=>`<tr><td>${a.start}${a.end?'–'+a.end:''}</td>${calData.qa?`<td>${whoCell(user(a.qa))}<div class="note">${BIZ[a.biz]}</div></td>`:''}<td>${JOB[a.job]}</td><td>${esc(a.customer)}</td><td>${badge(a.status)}${a.postpone?` <span class="note">เลื่อน ${a.postpone}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">ไม่มีนัดหมายในวันนี้</p>');
+  return `<h3>${thDate(calSel)} · ${its.length} นัด</h3>`+(its.length?`<div class="scroll"><table class="stack"><thead><tr><th>เวลา</th>${calData.qa?'<th>QA</th>':''}<th>ประเภท</th><th>ลูกค้า / สถานที่</th><th>สถานะ</th></tr></thead><tbody>${its.map(a=>`<tr><td>${a.start}${a.end?'–'+a.end:''}</td>${calData.qa?`<td>${whoCell(user(a.qa))}<div class="note">${BIZ[a.biz]}</div></td>`:''}<td>${esc(JOB[a.job])}</td><td>${esc(a.customer)}</td><td>${badge(a.status)}${a.postpone?` <span class="note">เลื่อน ${a.postpone}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">ไม่มีนัดหมายในวันนี้</p>');
 }
 function bindCal(onNav){
   for(const b of document.querySelectorAll('[data-calnav]'))b.onclick=()=>{calDir=Number(b.dataset.calnav);onNav(calDir)};
@@ -677,7 +678,7 @@ function vInbox(){
     return `<section class="grp"><header><div><h3 class="who">${av(u,34)}${esc(u.name)} (${u.id}) · ${BIZ[u.business]||'-'}</h3><span class="note">แผน${thMonth(m)} · ${list.length} รายการ${list.some(a=>a.late)?' · <b style="color:var(--bad)">ส่งล่าช้า</b>':''}</span></div>
     <div class="row"><button class="sm" data-ret="${k}">ส่งกลับแก้ไขทั้งชุด</button><button class="sm pri" data-ok="${k}">อนุมัติทั้งชุด</button></div></header>
     <div class="scroll"><table class="stack"><thead><tr><th>วันที่</th><th>เวลา</th><th>ประเภท</th><th>ลูกค้า / สถานที่</th><th></th></tr></thead><tbody>
-    ${list.map(a=>`<tr><td>${thDate(a.date)}</td><td>${a.start}${a.end?'–'+a.end:''}</td><td>${JOB[a.job]}</td><td>${esc(a.customer)}${a.note?`<div class="note">${esc(a.note)}</div>`:''}</td><td style="white-space:nowrap"><button class="sm" data-ret1="${a.id}">ส่งกลับ</button> <button class="sm" data-ok1="${a.id}">อนุมัติ</button></td></tr>`).join('')}</tbody></table></div></section>`}).join('');
+    ${list.map(a=>`<tr><td>${thDate(a.date)}</td><td>${a.start}${a.end?'–'+a.end:''}</td><td>${esc(JOB[a.job])}</td><td>${esc(a.customer)}${a.note?`<div class="note">${esc(a.note)}</div>`:''}</td><td style="white-space:nowrap"><button class="sm" data-ret1="${a.id}">ส่งกลับ</button> <button class="sm" data-ok1="${a.id}">อนุมัติ</button></td></tr>`).join('')}</tbody></table></div></section>`}).join('');
 }
 function filtered(){return S.appts.filter(a=>a.month===mf.month&&(!mf.biz||a.biz===mf.biz)&&(!mf.qa||a.qa===mf.qa)&&(!mf.status||a.status===mf.status))}
 function filterBar(withQa,withStatus){
@@ -690,7 +691,7 @@ function vTable(){
   const list=filtered().sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
   return `<section class="card">${filterBar(true,true)}
   ${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>วันที่</th><th>เวลา</th><th>QA</th><th>ธุรกิจ</th><th>ประเภท</th><th>ลูกค้า / สถานที่</th><th>สถานะ</th></tr></thead><tbody>
-  ${list.map(a=>`<tr><td>${thDate(a.date)}</td><td>${a.start}</td><td>${esc(user(a.qa).name)}</td><td>${BIZ[a.biz]}</td><td>${JOB[a.job]}</td><td>${esc(a.customer)}${a.status==='cancelled'?`<div class="note">ยกเลิก: ${esc(a.cancelReason)}</div>`:''}</td><td>${badge(a.status)}${a.postpone?` <span class="note">เลื่อน ${a.postpone}</span>`:''}${a.late?' <span class="note">ส่งล่าช้า</span>':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">ไม่มีนัดหมายตามตัวกรอง — ลองเปลี่ยนเดือน ธุรกิจ หรือสถานะด้านบน</p>'}</section>
+  ${list.map(a=>`<tr><td>${thDate(a.date)}</td><td>${a.start}</td><td>${esc(user(a.qa).name)}</td><td>${BIZ[a.biz]}</td><td>${esc(JOB[a.job])}</td><td>${esc(a.customer)}${a.status==='cancelled'?`<div class="note">ยกเลิก: ${esc(a.cancelReason)}</div>`:''}</td><td>${badge(a.status)}${a.postpone?` <span class="note">เลื่อน ${a.postpone}</span>`:''}${a.late?' <span class="note">ส่งล่าช้า</span>':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">ไม่มีนัดหมายตามตัวกรอง — ลองเปลี่ยนเดือน ธุรกิจ หรือสถานะด้านบน</p>'}</section>
   <section class="card"><h2>ปลดล็อกการส่งแผนหลังวันตัดรอบ</h2><p class="note">ใช้เมื่อ QA ต้องเพิ่มหรือแก้นัดหลังวันที่ ${S.settings.deadlineDay} แผนที่ส่งหลังตัดรอบจะถูกบันทึกว่า "ส่งล่าช้า"</p>
   <div class="row" style="margin-top:10px"><div><label for="ulQ">QA</label><select id="ulQ">${qaOpts('','ทุกคน')}</select></div><div><label for="ulM">เดือนของแผน</label><input type="month" id="ulM" value="${mf.month}"></div><div style="flex:0 0 auto"><button class="pri" id="ulGo">ปลดล็อก</button></div></div>
   ${S.unlocks.length?`<p class="note" style="margin-top:10px">ปลดล็อกแล้ว: ${S.unlocks.map(u=>esc((u.qa==='*'?'ทุกคน':u.qa)+' · '+thMonth(u.month))).join(', ')}</p>`:''}</section>`;
@@ -742,6 +743,11 @@ function vSet(){
   <div style="margin-top:12px"><label for="sDay">วันตัดรอบส่งแผนของเดือนถัดไป (วันที่)</label><input type="number" id="sDay" min="1" max="28" value="${S.settings.deadlineDay}"></div>
   <p id="sErr" class="msg err" hidden></p>
   <div class="row" style="margin-top:12px"><button class="pri" id="sGo">บันทึกวันตัดรอบ</button></div></section>
+  <section class="card" style="max-width:520px"><h2>ประเภทงาน</h2>
+  <p class="note">รายการที่ QA เลือกตอนนัดหมาย ปิดใช้แล้วจะไม่ขึ้นให้เลือก แต่นัดเดิมและสถิติยังอยู่ แก้ชื่อแล้วนัดเดิมจะเปลี่ยนชื่อตาม</p>
+  ${JOBS.map(j=>`<div class="jrow"><input id="jn-${esc(j.code)}" value="${esc(j.name)}" maxlength="30" aria-label="ชื่อประเภทงาน ${esc(j.name)}"><label><input type="checkbox" id="ja-${esc(j.code)}" ${j.active?'checked':''}> ใช้งาน</label><button class="sm" data-js="${esc(j.code)}">บันทึก</button></div>`).join('')}
+  <div class="jrow"><input id="jNew" maxlength="30" placeholder="ชื่อประเภทงานใหม่" aria-label="ชื่อประเภทงานใหม่"><button class="pri" id="jAdd">เพิ่ม</button></div>
+  <p id="jErr" class="msg err" hidden></p></section>
   <section class="card" style="max-width:520px"><h2>แจ้งเตือนทาง LINE</h2>
   <p class="note">ส่งทันทีทุกครั้งที่ QA เลื่อนนัดหรือยกเลิกนัด และส่งสรุปวันละ 2 รอบ: 09:00 น. (ช่วงกลางคืน 17:00–09:00) และ 17:00 น. (ระหว่างวัน 09:00–17:00) ผ่าน LINE Official Account</p>
   <div style="margin-top:10px"><label for="lTok">Channel access token (long-lived)</label><input id="lTok" type="password" autocomplete="new-password" value="" placeholder="${S.settings.lineConfigured?'ไม่เปลี่ยน (ตั้งไว้แล้ว)':'วาง token จาก LINE Developers'}"></div>
@@ -829,6 +835,14 @@ function bindMgr(){
     const r=await api('qs_add_user',{p_token:tok});await loadState();
     setFlash('ok','เพิ่ม '+r.id+' แล้ว กำหนดชื่อและธุรกิจก่อนส่งให้ผู้ใช้งาน');render();showPin(r.id,r.pin,'เพิ่ม '+r.id+' แล้ว');
   });
+  const jerr=t=>{const e=$('jErr');if(e){e.hidden=!t;e.textContent=t||''}};
+  const saveJob=(btn,code,name,active,done)=>{
+    if(!name)return jerr('ใส่ชื่อประเภทงาน');
+    jerr('');
+    run(btn,async()=>{await api('qs_save_job',{p_token:tok,p_code:code,p_name:name,p_active:active});await loadState();setFlash('ok',done);render()},jerr);
+  };
+  for(const b of document.querySelectorAll('[data-js]'))b.onclick=()=>{const c=b.dataset.js,n=$('jn-'+c).value.trim();saveJob(b,c,n,$('ja-'+c).checked,'บันทึกประเภทงาน '+n+' แล้ว')};
+  if($('jAdd'))$('jAdd').onclick=()=>{const n=$('jNew').value.trim();saveJob($('jAdd'),null,n,true,'เพิ่มประเภทงาน '+n+' แล้ว')};
   const serr=t=>{$('sErr').hidden=!t;$('sErr').textContent=t||''};
   const merr=t=>{const e=$('mErr');if(e){e.hidden=!t;e.textContent=t||''}};
   const lerr=t=>{const e=$('lErr');if(e){e.hidden=!t;e.textContent=t||''}};
