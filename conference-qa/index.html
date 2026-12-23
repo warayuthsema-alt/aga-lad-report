@@ -391,7 +391,8 @@ window.QA_CFG = window.QA_CFG || {
   function mc() {
     const TABS = [['new', 'ใหม่'], ['star', 'คัดไว้'], ['next', 'คิวขึ้นจอ'], ['asked', 'ถามแล้ว'], ['hidden', 'ซ่อน']];
     const PKEY = 'pin_' + HALL;
-    let pin = store(PKEY) || (mock ? mock.demoPin(HALL) : '');
+    // ลิงก์พิธีกรแบบมีกุญแจ (&k=...) เข้าระบบเองโดยไม่ต้องพิมพ์รหัส
+    let pin = (qs.get('k') || '').trim() || store(PKEY) || (mock ? mock.demoPin(HALL) : '');
     let tab = 'new', items = [], ver = '', seen = null, bigId = null, busy = false, fails = 0, soundOn = false, audio = null, timers = [];
     const fresh = new Set();
     const mcCall = async (fn, params) => {
