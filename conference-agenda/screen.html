@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AGA Conference 2027 agenda screen</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="A portrait 1080 by 1920 digital signage screen that shows the agenda for one conference room and plays on its own in a loop. It shows the room name, a live clock, the session happening now with a progress bar, a large minutes-and-seconds countdown to the start of the next topic, the full list of sessions and a scrolling message bar, on a cream ground with a small cluster of geometric blocks in green, mint, yellow, orange and purple in the top corner. Pick another room from a small menu that opens on tap. Also known as a room schedule display, event signage or a door sign.">
+<meta name="claude:search" content="A landscape 1920 by 1080 (16:9) digital signage screen that shows the agenda for one conference room and plays on its own in a loop. It shows the room name, a live clock, the session happening now with a progress bar, a large minutes-and-seconds countdown to the start of the next topic, the full list of sessions and a scrolling message bar, on a cream ground with a small cluster of geometric blocks in green, mint, yellow, orange and purple in the top corner. Pick another room from a small menu that opens on tap. Also known as a room schedule display, event signage or a door sign.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--cream);color:var(--ink);overflow:hidden}
 body{font:500 16px/1.4 Archivo,Prompt,system-ui,sans-serif}
-#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:var(--cream)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--cream)}
 
 /* geometric block band (from the conference key visual) */
 .band{position:absolute;top:0;right:0;width:220px;height:220px;display:grid;grid-template-columns:repeat(2,110px);grid-template-rows:repeat(2,110px);pointer-events:none}
@@ -149,6 +149,60 @@ header{display:flex;align-items:center;gap:34px;margin-top:56px}
 #menu button:focus-visible{outline:3px solid var(--o);outline-offset:2px}
 #menu .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
+/* ===== landscape 16:9 layout ===== */
+.band{width:180px;height:180px;grid-template-columns:repeat(2,90px);grid-template-rows:repeat(2,90px)}
+.ringG::before{background:radial-gradient(circle at 0 50%,transparent 0 32px,var(--g) 33px 86px,transparent 87px)}
+#main{display:grid;grid-template-columns:800px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 84px;column-gap:64px;padding:0 64px}
+#main .left{display:flex;flex-direction:column;min-height:0;padding-bottom:36px}
+#main .right{display:flex;flex-direction:column;min-height:0}
+#main .ticker{grid-column:1/-1;height:84px}
+.ticker div{font-size:28px}
+header{margin-top:40px;gap:28px}
+.logo{width:196px;height:100px}
+.ev{padding-left:26px}
+.ev b{font-size:33px}
+.ev span{font-size:14px;margin-top:10px}
+.rule{width:440px;margin-top:24px}
+.room{margin-top:24px}
+.room .lab{font-size:24px}
+.room h1{font-size:84px}
+.room p{font-size:24px;margin-top:8px}
+.clock b{font-size:78px}
+.clock small{font-size:20px;margin-top:6px}
+.now{margin-top:26px;padding:26px 36px 30px;border-radius:0 30px 30px 30px}
+.now::after{width:150px;height:150px;right:-50px;top:-50px}
+.now .tag{font-size:22px;padding:6px 20px}
+.now h2{margin-top:16px;font-size:38px;-webkit-line-clamp:2}
+.now .who{font-size:24px;margin-top:8px;-webkit-line-clamp:1}
+.now .meta{font-size:24px;margin-top:16px}
+.bar{height:12px;margin-top:10px}
+.next{margin-top:16px;padding:18px 26px;border-radius:24px;gap:20px}
+.next .k{font-size:24px}.next .nt{font-size:26px}.next .c{font-size:24px}
+.right .list{min-height:0;margin-top:0;mask-image:linear-gradient(#000 90%,transparent)}
+.right .lhead{height:180px;display:flex;align-items:flex-end;padding:0 200px 14px 0;flex:none}
+.right .lhead h3{margin:0;font:700 17px Archivo;letter-spacing:.14em}
+.right .lhead h3 span{font:600 30px Prompt;letter-spacing:0;color:var(--ink);margin-left:14px}
+.row{grid-template-columns:190px minmax(0,1fr);padding:16px 0 16px 22px}
+.row .tm{font-size:27px}
+.row .tt{font-size:29px}
+.row .sp{font-size:22px}
+.grp{font-size:19px;padding:14px 0 2px 30px}
+/* countdown scene */
+#spot{padding:0 64px}
+#spot header{margin-top:40px}
+#spot .body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 860px;column-gap:72px;align-items:center;padding-bottom:40px}
+#spot .k{font-size:34px}
+#spot h2{font-size:64px;margin-top:16px;-webkit-line-clamp:4}
+#spot .who{font-size:32px;margin-top:18px}
+#spot .tmb{margin-top:36px}
+#spot .tm{font-size:46px}
+#spot .rm{font-size:30px}
+#spot .when{margin-top:0}
+.cd{padding:34px 44px 40px}
+.cdn{font-size:220px}
+.cdn.long{font-size:170px}
+.cdn.xl{font-size:96px}
+
 @media (prefers-reduced-motion:reduce){
  .dot,.ticker div{animation:none}
  .t,.band .t{transition:none;transform:rotate(var(--r,0deg))}
@@ -161,6 +215,7 @@ header{display:flex;align-items:center;gap:34px;margin-top:56px}
 <div id="stage">
   <section class="scene" id="main">
     <div class="band" data-band="0"></div>
+    <div class="left">
     <header>
       <div class="logo" data-logo></div>
       <div class="ev"><b>Advance Group Asia<br>Conference <em>2027</em></b><span>ADVANCE STANDARD FOR ADVANCE LIVING</span></div>
@@ -182,9 +237,12 @@ header{display:flex;align-items:center;gap:34px;margin-top:56px}
       <div class="bar"><i id="nowBar"></i></div>
     </div>
     <div class="next" id="next"><span class="k">ถัดไป</span><span class="nt" id="nextT"></span><span class="c" id="nextC"></span></div>
-    <div class="list">
-      <h3>AGENDA<span>กำหนดการทั้งวัน</span><i class="sample" id="sample">ข้อมูลตัวอย่าง · รอ Agenda จริง</i></h3>
-      <div class="rows" id="rows"></div>
+    </div>
+    <div class="right">
+      <div class="lhead"><h3>AGENDA<span>กำหนดการทั้งวัน</span><i class="sample" id="sample">ข้อมูลตัวอย่าง · รอ Agenda จริง</i></h3></div>
+      <div class="list">
+        <div class="rows" id="rows"></div>
+      </div>
     </div>
     <div class="ticker"><div id="ticker"></div></div>
   </section>
@@ -196,12 +254,14 @@ header{display:flex;align-items:center;gap:34px;margin-top:56px}
       <div class="ev"><b>Advance Group Asia<br>Conference <em>2027</em></b><span>ADVANCE STANDARD FOR ADVANCE LIVING</span></div>
     </header>
     <div class="body">
-      <div class="k" id="spK">หัวข้อถัดไป</div>
-      <h2 id="spT"></h2>
-      <div class="who" id="spW"></div>
+      <div class="info">
+        <div class="k" id="spK">หัวข้อถัดไป</div>
+        <h2 id="spT"></h2>
+        <div class="who" id="spW"></div>
+        <div class="tmb"><div class="tm" id="spTm"></div><div class="rm" id="spRm"></div></div>
+      </div>
       <div class="when">
         <div class="cd"><div class="cdl" id="spLab">เริ่มในอีก</div><div class="cdn" id="spCd">--:--</div><div class="cdu" id="spUnit">นาที : วินาที</div><div class="cdb"><i id="spBar"></i></div></div>
-        <div class="tmb"><div class="tm" id="spTm"></div><div class="rm" id="spRm"></div></div>
       </div>
     </div>
   </section>
@@ -250,13 +310,14 @@ let rotate = true, roomKey = roomKeys[0], dayId = null, sessions = [], pinnedDay
 
 /* fit the 1080x1920 stage into any screen */
 const stage = $('stage');
-/* fill a portrait screen edge to edge: width is always 1080 units, height follows the screen */
+/* stage scaling */
 function fit() {
   const W = innerWidth, H = innerHeight;
-  let s, h = 1920;
-  if (H / W >= 1.5) { s = W / 1080; h = Math.round(H / s); }
-  else s = Math.min(W / 1080, H / 1920);
-  stage.style.height = h + 'px';
+  /* fill a landscape screen edge to edge: height is always 1080 units, width follows the screen */
+  let s, w = 1920;
+  if (W / H >= 1.6) { s = H / 1080; w = Math.round(W / s); }
+  else s = Math.min(W / 1920, H / 1080);
+  stage.style.width = w + 'px';
   stage.style.transform = `scale(${s}) translate(-50%,-50%)`;
   lastKey = '';
 }
@@ -400,9 +461,9 @@ function tick() {
   if (key !== lastKey) {
     lastKey = key;
     const box = $('rows').parentElement, list = $('rows');
-    const over = list.scrollHeight - (box.clientHeight - 70);
+    const over = list.scrollHeight - (box.clientHeight - 50);
     const focus = rows[ci >= 0 ? ci : Math.max(0, ni)];
-    const y = over > 0 && focus ? Math.min(over, Math.max(0, focus.offsetTop - 140)) : 0;
+    const y = over > 0 && focus ? Math.min(over, Math.max(0, focus.offsetTop - 110)) : 0;
     list.style.transform = `translateY(${-y}px)`;
   }
   spot();
