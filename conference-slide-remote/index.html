@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>รีโมตสไลด์</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:#04323b;color:#f4f8f3;font:17px/1.5 "Noto Sans Thai","Sukhumvit Set",Thonburi,system-ui,sans-serif;touch-action:manipulation}
+main{max-width:520px;margin:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;min-height:100dvh}
+[hidden]{display:none!important}
+button,input{font:inherit;border-radius:14px}
+button{border:0;color:inherit;cursor:pointer;user-select:none;-webkit-user-select:none}
+button:active{filter:brightness(1.35)}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd479;outline-offset:2px}
+#bar{padding:12px 14px;border-radius:14px;background:#0a4650}
+#bar.bad{background:#8a2f1d}
+#state{font-weight:700}
+#now{font-size:15px;color:#d5e6e2}
+.file{display:flex;gap:14px;align-items:center;text-align:left;background:#0b5560;padding:12px 14px;min-height:72px}
+.file b{font-size:30px;line-height:1;min-width:26px;text-align:center}
+.file small{display:block;color:#c5dcd8;font-size:14px}
+.file.on{background:#2f8a4e}
+.file.on small{color:#eafbea}
+.nav{display:grid;grid-template-columns:1fr 2fr;gap:12px;flex:1;min-height:110px}
+.nav button{background:#f4f8f3;color:#04323b;font-weight:700;font-size:20px}
+#hide{background:transparent;border:1px solid #5f8a8f;padding:12px}
+form{margin:auto 0;display:flex;flex-direction:column;gap:12px}
+h1{font-size:24px;margin:0}
+input{padding:14px;border:0;font-size:26px;text-align:center;letter-spacing:.3em;color:#04323b;background:#fff;width:100%}
+form button{background:#2f8a4e;padding:14px;font-weight:700}
+#err{color:#ffc9b8;min-height:1.5em;margin:0}
+</style>
+</head>
+<body>
+<main>
+<form id="login">
+  <h1>รีโมตสไลด์</h1>
+  <label for="pin">ใส่ PIN 6 หลัก</label>
+  <input id="pin" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required>
+  <button>เข้าใช้งาน</button>
+  <p id="err" role="alert"></p>
+</form>
+<div id="app" hidden style="display:contents">
+  <div id="bar" role="status"><div id="state">กำลังเชื่อมต่อ</div><div id="now"></div></div>
+  <button class="file" data-c="open1"><b>1</b><span>Climate Change และ CFO<small>ดร.ชานนท์ 9.30–10.15</small></span></button>
+  <button class="file" data-c="open2"><b>2</b><span>ความหลากหลายทางชีวภาพ<small>รศ.ดร.นันทศักดิ์ และ ดร.สรญา 10.30–11.15</small></span></button>
+  <button class="file" data-c="open3"><b>3</b><span>AI Literacy<small>คุณกฤษฎิ์กัญญา 11.15–12.00</small></span></button>
+  <button class="file" data-c="open4"><b>4</b><span>Keynote Working Smart<small>คุณพงศ์สุข 15.00–16.00</small></span></button>
+  <div class="nav"><button data-c="prev">ย้อนกลับ</button><button data-c="next">หน้าถัดไป</button></div>
+  <button id="hide" data-c="hide">ซ่อนสไลด์</button>
+</div>
+</main>
+<script>
+const URL_='https://zhdigumxkjfvrkkmqqpk.supabase.co/rest/v1/rpc/slide_remote_send';
+const KEY='sb_publishable_MTkVxwcz5UOVcnXJ4i1WBQ_QllM4MuY';
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const link=new URLSearchParams(location.hash.slice(1)).get('k')||store.get('sr_k')||'';
+if(link)store.set('sr_k',link);
+let pin='',timer=0,seq=0,shown=0;
+const ERR={link:'ลิงก์ไม่ถูกต้อง เปิดจากลิงก์เต็มที่ได้รับอีกครั้ง',pin:'PIN ไม่ถูกต้อง',locked:'ใส่ PIN ผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่',cmd:'คำสั่งไม่ถูกต้อง'};
+async function call(cmd){
+  const n=++seq,ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+  try{
+    const r=await fetch(URL_,{method:'POST',signal:ac.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:link,p_pin:pin,p_cmd:cmd||null})});
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();d.n=n;return d;
+  }finally{clearTimeout(t)}
+}
+function bar(bad,a,b){$('bar').className=bad?'bad':'';$('state').textContent=a;$('now').textContent=b}
+function show(d){
+  if(d.error){logout(ERR[d.error]||'เกิดข้อผิดพลาด',d.error!=='locked');return}
+  if(d.n<shown)return;shown=d.n;
+  const s=d.status||{};
+  document.querySelectorAll('.file').forEach(b=>b.classList.toggle('on',d.online&&b.dataset.c==='open'+s.file));
+  if(!d.online)bar(1,'โน้ตบุ๊กไม่ออนไลน์','เช็กเน็ตและโปรแกรมที่โน้ตบุ๊ก');
+  else if(!s.display)bar(1,'ยังไม่พบจอ extend','เช็กสายจอหรือเครื่องสวิตช์');
+  else bar(0,s.file?'กำลังฉายไฟล์ที่ '+s.file:'พร้อมใช้งาน',s.file?'หน้า '+s.page+' จาก '+s.pages:'กดเลือกไฟล์ได้เลย');
+}
+async function refresh(){clearTimeout(timer);try{show(await call())}catch(e){bar(1,'มือถือเชื่อมต่อไม่ได้','กำลังลองใหม่')}if(pin&&!document.hidden)timer=setTimeout(refresh,1500)}
+function logout(msg,forget){pin='';clearTimeout(timer);if(forget)store.del('sr_p');$('app').hidden=true;$('login').hidden=false;$('err').textContent=msg||''}
+async function enter(p){
+  pin=p;
+  try{const d=await call();if(d.error)return show(d);store.set('sr_p',p);$('login').hidden=true;$('app').hidden=false;show(d);timer=setTimeout(refresh,1500)}
+  catch(e){logout('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง')}
+}
+$('login').onsubmit=e=>{e.preventDefault();$('err').textContent='';enter($('pin').value.trim())};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{
+  if(navigator.vibrate)navigator.vibrate(20);
+  try{const d=await call(b.dataset.c);if(d.error)return show(d);clearTimeout(timer);timer=setTimeout(refresh,700)}
+  catch(e){bar(1,'ส่งคำสั่งไม่สำเร็จ','กดใหม่อีกครั้ง')}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pin)refresh()});
+if(!link)$('err').textContent=ERR.link;else if(store.get('sr_p'))enter(store.get('sr_p'));
+</script>
+</body>
+</html>
