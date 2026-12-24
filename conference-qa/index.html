@@ -520,7 +520,8 @@ window.QA_CFG = window.QA_CFG || {
         timers.push(setInterval(() => load(false), 3000));
         timers.push(setInterval(() => { if (!busy) render(); }, 30000));
       } catch (e) {
-        if (!e.pin && !/PIN/.test(e.message)) { $('mGate').classList.remove('hide'); $('mPinErr').textContent = e.message; $('mPinErr').classList.remove('hide'); }
+        if (!p && e.pin) { $('mGate').classList.remove('hide'); }
+        else if (!e.pin && !/PIN/.test(e.message)) { $('mGate').classList.remove('hide'); $('mPinErr').textContent = e.message; $('mPinErr').classList.remove('hide'); }
         else logout(e.message);
       } finally { $('mPinBtn').disabled = false; }
     }
@@ -547,7 +548,8 @@ window.QA_CFG = window.QA_CFG || {
     rpc('qa_info', { p_hall: HALL }).then((r) => { hallName = r.name; $('mGateHall').textContent = r.name; $('mHall').textContent = r.name; }).catch(() => {});
     $('mScreen').href = link('screen', HALL);
     if (mock) $('mScreen').target = '_self';
-    if (pin) login(pin); else $('mGate').classList.remove('hide');
+    // ลองเข้าก่อนเสมอ: Hall ที่เปิดหน้าพิธีกรไว้จะเข้าได้โดยไม่ต้องใส่ PIN
+    login(pin);
   }
 
   /* ---------- จอใหญ่ ---------- */
