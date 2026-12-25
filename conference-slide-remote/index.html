@@ -16,25 +16,33 @@ button{border:0;color:inherit;cursor:pointer;user-select:none;-webkit-user-selec
 button:active{filter:brightness(1.35)}
 button:focus-visible,input:focus-visible{outline:3px solid #ffd479;outline-offset:2px}
 #bar{padding:12px 14px;border-radius:14px;background:#0a4650}
+#state{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bar.bad{background:#8a2f1d}
 #state{font-weight:700}
 #now{font-size:15px;color:#d5e6e2}
-.file{display:flex;gap:14px;align-items:center;text-align:left;background:#0b5560;padding:12px 14px;min-height:72px}
-.file b{font-size:30px;line-height:1;min-width:26px;text-align:center}
-.file small{display:block;color:#c5dcd8;font-size:14px}
-.file.on{background:#2f8a4e}
-.file.on small{color:#eafbea}
 h2{font-size:15px;font-weight:700;color:#c5dcd8;margin:8px 0 -4px}
 #bar{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:2;box-shadow:0 0 0 8px #04323b}
-section{display:flex;flex-direction:column;gap:12px}
+section{display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:#0a4650;border-radius:16px;padding:12px}
+h3{margin:0 0 10px;font-size:17px;line-height:1.35;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+h3 small{color:#c5dcd8;font-size:14px;font-weight:400;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row .go{flex:1 1 calc(50% - 4px)}
+.go{background:#12636f;padding:9px 12px;min-height:60px;text-align:left;font-weight:700;line-height:1.3;border-radius:12px}
+.go small{display:block;color:#cfe4e0;font-size:14px;font-weight:400}
+.go.slide{background:#d9e8e2;color:#04323b}
+.go.slide small{color:#2c5a60}
+.go.on,.go.slide.on{background:#2f8a4e;color:#fff;box-shadow:0 0 0 2px #ffb020}
+.go.on small,.go.slide.on small{color:#eafbea}
 #days{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:16px;background:#0a4650}
 #days button{background:transparent;padding:12px;font-weight:700;font-size:19px;border-radius:11px;color:#d5e6e2}
 #days [aria-selected=true]{background:#f4f8f3;color:#04323b}
 .live::after{content:" ●";color:#ffb020;font-size:14px}
 #dock{position:sticky;bottom:0;margin-top:auto;padding:12px 0 max(12px,env(safe-area-inset-bottom));background:#04323b;display:grid;gap:10px;z-index:2}
-.nav{display:grid;grid-template-columns:1fr 2fr;gap:12px;height:96px}
+.nav{display:grid;grid-template-columns:1fr 2fr;gap:12px;height:80px}
 .nav button{background:#f4f8f3;color:#04323b;font-weight:700;font-size:20px}
-#hide{background:transparent;border:1px solid #5f8a8f;padding:12px}
+#hide{background:transparent;border:1px solid #5f8a8f;padding:9px}
 form{margin:auto 0;display:flex;flex-direction:column;gap:12px}
 h1{font-size:24px;margin:0}
 input{padding:14px;border:0;font-size:26px;text-align:center;letter-spacing:.3em;color:#04323b;background:#fff;width:100%}
@@ -58,24 +66,32 @@ form button{background:#2f8a4e;padding:14px;font-weight:700}
   </div>
   <section id="d7" role="tabpanel" aria-labelledby="t7">
     <h2>วิดีโอ</h2>
-    <button class="file" data-c="open5"><b>5</b><span>วิดีโอหน้าปก Conference 2027<small>เล่นวนซ้ำจนกว่าจะเปลี่ยนไฟล์หรือกดซ่อน</small></span></button>
-    <h2>สไลด์วิทยากร</h2>
-    <button class="file" data-c="open1"><b>1</b><span>Climate Change และ CFO<small>ดร.ชานนท์ 9.30–10.15</small></span></button>
-    <button class="file" data-c="open2"><b>2</b><span>ความหลากหลายทางชีวภาพ<small>รศ.ดร.นันทศักดิ์ และ ดร.สรญา 10.30–11.15</small></span></button>
-    <button class="file" data-c="open3"><b>3</b><span>AI Literacy<small>คุณกฤษฎิ์กัญญา 11.15–12.00</small></span></button>
-    <button class="file" data-c="open4"><b>4</b><span>Keynote Working Smart<small>คุณพงศ์สุข 15.00–16.00</small></span></button>
+    <div class="grid"><button class="go" data-c="open5" data-n="วิดีโอหน้าปก" data-k="เล่นวนซ้ำ"><span>หน้าปกงาน<small>เล่นวนซ้ำ</small></span></button><button class="go" data-c="open14" data-n="ป้าย Q&amp;A" data-k="เล่นวนซ้ำ"><span>Q&amp;A ถาม-ตอบ<small>เล่นวนซ้ำ</small></span></button><button class="go" data-c="open12" data-n="เส้นทางหนีไฟ" data-k="เล่นรอบเดียว มีเสียง"><span>เส้นทางหนีไฟ<small>43 วินาที มีเสียง</small></span></button><button class="go" data-c="open13" data-n="วิดีโอ Rebrand" data-k="เล่นรอบเดียว มีเสียง"><span>Rebrand<small>1.07 นาที มีเสียง</small></span></button></div>
+    <h2>วิทยากร</h2>
+    <div class="card"><h3>Climate Change และ CFO<small>9.30–10.15</small></h3><div class="row"><button class="go" data-c="open21" data-n="เปิดตัว ดร.ชานนท์" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>เปิดตัว<small>ดร.ชานนท์</small></span></button><button class="go slide" data-c="open1" data-n="สไลด์ CFO"><span>สไลด์<small>ไฟล์ที่ 1</small></span></button></div></div>
+    <div class="card"><h3>ความหลากหลายทางชีวภาพ<small>10.30–11.15</small></h3><div class="row"><button class="go" data-c="open22" data-n="เปิดตัว รศ.ดร.นันทศักดิ์" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>เปิดตัว<small>รศ.ดร.นันทศักดิ์</small></span></button><button class="go" data-c="open23" data-n="เปิดตัว ดร.สรญา" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>เปิดตัว<small>ดร.สรญา</small></span></button><button class="go slide" data-c="open2" data-n="สไลด์ ความหลากหลายทางชีวภาพ"><span>สไลด์<small>ไฟล์ที่ 2</small></span></button></div></div>
+    <div class="card"><h3>AI Literacy<small>11.15–12.00</small></h3><div class="row"><button class="go" data-c="open24" data-n="เปิดตัว คุณกฤษฎีกัญญา" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>เปิดตัว<small>คุณกฤษฎีกัญญา</small></span></button><button class="go slide" data-c="open3" data-n="สไลด์ AI Literacy"><span>สไลด์<small>ไฟล์ที่ 3</small></span></button></div></div>
+    <div class="card"><h3>Keynote Working Smart<small>15.00–16.00</small></h3><div class="row"><button class="go" data-c="open25" data-n="เปิดตัว คุณพงศ์สุข" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>เปิดตัว<small>คุณพงศ์สุข</small></span></button><button class="go slide" data-c="open4" data-n="สไลด์ Keynote Working Smart"><span>สไลด์<small>ไฟล์ที่ 4</small></span></button></div></div>
+    <h2>เสวนาและพิธีการ</h2>
+    <div class="card"><h3>เสวนา Unlocking Customer Needs<small></small></h3><div class="row"><button class="go" data-c="open27" data-n="เปิดตัววงเสวนา Unlocking" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>เปิดตัว<small>วิทยากร 3 ท่าน</small></span></button><button class="go" data-c="open28" data-n="พื้นหลังเสวนา Unlocking" data-k="เล่นวนซ้ำ"><span>พื้นหลัง<small>เล่นวนซ้ำ</small></span></button></div></div>
+    <div class="card"><h3>พิธีรับมอบหนังสือรับรอง<small></small></h3><div class="row"><button class="go" data-c="open26" data-n="เปิดตัว ดร.ณฐา" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>เปิดตัว<small>ดร.ณฐา</small></span></button><button class="go" data-c="open29" data-n="ป้ายพิธีรับมอบหนังสือรับรอง" data-k="เล่นวนซ้ำ"><span>ป้ายพิธี<small>เล่นวนซ้ำ</small></span></button></div></div>
+    <h2>ผู้บริหาร</h2>
+    <div class="grid"><button class="go" data-c="open31" data-n="เปิดตัว คุณศรีนวล" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>คุณศรีนวล<small>กรรมการผู้จัดการ</small></span></button><button class="go" data-c="open32" data-n="เปิดตัว คุณวรรณรักษ์" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>คุณวรรณรักษ์<small>ธุรกิจทำความสะอาด</small></span></button><button class="go" data-c="open33" data-n="เปิดตัว คุณการุณ" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>คุณการุณ<small>ฝ่ายทรัพยากรมนุษย์</small></span></button><button class="go" data-c="open34" data-n="เปิดตัว คุณศรัญยู" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>คุณศรัญยู<small>ธุรกิจกำจัดแมลง</small></span></button><button class="go" data-c="open35" data-n="เปิดตัว คุณสุวิสา" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>คุณสุวิสา<small>ธุรกิจสุขอนามัย</small></span></button></div>
     <h2>ไฟล์สำรอง</h2>
-    <button class="file" data-c="open10"><b>10</b><span>CFO ฉบับเดโม<small>ไม่ใช่สไลด์จริงของ ดร.ชานนท์</small></span></button>
+    <div class="grid"><button class="go" data-c="open10" data-n="CFO ฉบับเดโม"><span>CFO ฉบับเดโม<small>ไม่ใช่สไลด์จริง</small></span></button></div>
   </section>
   <section id="d8" role="tabpanel" aria-labelledby="t8" hidden>
     <h2>วิดีโอ</h2>
-    <button class="file" data-c="open5"><b>5</b><span>วิดีโอหน้าปก Conference 2027<small>เล่นวนซ้ำจนกว่าจะเปลี่ยนไฟล์หรือกดซ่อน</small></span></button>
-    <button class="file" data-c="open11"><b>11</b><span>เปิดตัววงเสวนา มาตรฐานและความปลอดภัย<small>เล่นรอบเดียวแล้วค้างภาพวิทยากรไว้</small></span></button>
-    <h2>สไลด์วิทยากร</h2>
-    <button class="file" data-c="open6"><b>6</b><span>GBAC<small>ดร.นพพร 9.15–10.00</small></span></button>
-    <button class="file" data-c="open7"><b>7</b><span>มาตรฐานธุรกิจงานบริการ<small>อ.เอกวุฒิ 10.15–11.00</small></span></button>
-    <button class="file" data-c="open8"><b>8</b><span>Sustainability และ Eco-Friendly<small>คุณจิรโรจน์ 11.00–11.45</small></span></button>
-    <button class="file" data-c="open9"><b>9</b><span>Keynote Future Readiness<small>ดร.วิทย์ 14.45–15.00</small></span></button>
+    <div class="grid"><button class="go" data-c="open5" data-n="วิดีโอหน้าปก" data-k="เล่นวนซ้ำ"><span>หน้าปกงาน<small>เล่นวนซ้ำ</small></span></button><button class="go" data-c="open14" data-n="ป้าย Q&amp;A" data-k="เล่นวนซ้ำ"><span>Q&amp;A ถาม-ตอบ<small>เล่นวนซ้ำ</small></span></button><button class="go" data-c="open12" data-n="เส้นทางหนีไฟ" data-k="เล่นรอบเดียว มีเสียง"><span>เส้นทางหนีไฟ<small>43 วินาที มีเสียง</small></span></button><button class="go" data-c="open13" data-n="วิดีโอ Rebrand" data-k="เล่นรอบเดียว มีเสียง"><span>Rebrand<small>1.07 นาที มีเสียง</small></span></button></div>
+    <h2>วิทยากร</h2>
+    <div class="card"><h3>GBAC<small>9.15–10.00</small></h3><div class="row"><button class="go" data-c="open41" data-n="เปิดตัว ดร.นพพร" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>เปิดตัว<small>ดร.นพพร</small></span></button><button class="go slide" data-c="open6" data-n="สไลด์ GBAC"><span>สไลด์<small>ไฟล์ที่ 6</small></span></button></div></div>
+    <div class="card"><h3>มาตรฐานธุรกิจงานบริการ<small>10.15–11.00</small></h3><div class="row"><button class="go" data-c="open42" data-n="เปิดตัว อ.สมรักษ์" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>เปิดตัว<small>อ.สมรักษ์</small></span></button><button class="go slide" data-c="open7" data-n="สไลด์ มาตรฐานธุรกิจงานบริการ"><span>สไลด์<small>ไฟล์ที่ 7</small></span></button></div></div>
+    <div class="card"><h3>Sustainability และ Eco-Friendly<small>11.00–11.45</small></h3><div class="row"><button class="go" data-c="open43" data-n="เปิดตัว คุณจิรโรจน์" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>เปิดตัว<small>คุณจิรโรจน์</small></span></button><button class="go slide" data-c="open8" data-n="สไลด์ Sustainability"><span>สไลด์<small>ไฟล์ที่ 8</small></span></button></div></div>
+    <div class="card"><h3>Keynote Future Readiness<small>14.45–15.00</small></h3><div class="row"><button class="go" data-c="open44" data-n="เปิดตัว ดร.วิทย์" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>เปิดตัว<small>ดร.วิทย์</small></span></button><button class="go slide" data-c="open9" data-n="สไลด์ Keynote Future Readiness"><span>สไลด์<small>ไฟล์ที่ 9</small></span></button></div></div>
+    <h2>เสวนา</h2>
+    <div class="card"><h3>มาตรฐานและความปลอดภัย<small></small></h3><div class="row"><button class="go" data-c="open11" data-n="เปิดตัววงเสวนา มาตรฐานฯ" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>เปิดตัว<small>วิทยากร 3 ท่าน</small></span></button></div></div>
+    <h2>ผู้บริหาร</h2>
+    <div class="grid"><button class="go" data-c="open31" data-n="เปิดตัว คุณศรีนวล" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>คุณศรีนวล<small>กรรมการผู้จัดการ</small></span></button><button class="go" data-c="open52" data-n="เปิดตัว คุณวรรณรักษ์" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>คุณวรรณรักษ์<small>ธุรกิจทำความสะอาด</small></span></button><button class="go" data-c="open53" data-n="เปิดตัว คุณการุณ" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>คุณการุณ<small>ฝ่ายทรัพยากรมนุษย์</small></span></button><button class="go" data-c="open54" data-n="เปิดตัว คุณศรัญยู" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>คุณศรัญยู<small>ธุรกิจกำจัดแมลง</small></span></button><button class="go" data-c="open55" data-n="เปิดตัว คุณสุวิสา" data-k="เล่นรอบเดียวแล้วค้างภาพสุดท้าย"><span>คุณสุวิสา<small>ธุรกิจสุขอนามัย</small></span></button></div>
   </section>
   <div id="dock">
   <div class="nav"><button data-c="prev">ย้อนกลับ</button><button data-c="next">หน้าถัดไป</button></div>
@@ -100,17 +116,16 @@ async function call(cmd){
     const d=await r.json();d.n=n;return d;
   }finally{clearTimeout(t)}
 }
-function title(n){const e=document.querySelector('[data-c=open'+n+'] span');return e?e.firstChild.textContent:'ไฟล์ที่ '+n}
 function bar(bad,a,b){$('bar').className=bad?'bad':'';$('state').textContent=a;$('now').textContent=b}
 function show(d){
   if(d.error){logout(ERR[d.error]||'เกิดข้อผิดพลาด',d.error!=='locked');return}
   if(d.n<shown)return;shown=d.n;
   const s=d.status||{};
-  document.querySelectorAll('.file').forEach(b=>b.classList.toggle('on',d.online&&b.dataset.c==='open'+s.file));
-  document.querySelectorAll('[data-day]').forEach(b=>b.classList.toggle('live',!!(d.online&&s.file&&s.file!==5&&document.querySelector('#d'+b.dataset.day+' [data-c=open'+s.file+']'))));
+  document.querySelectorAll('.go').forEach(b=>b.classList.toggle('on',d.online&&b.dataset.c==='open'+s.file));
+  document.querySelectorAll('[data-day]').forEach(b=>b.classList.toggle('live',!!(d.online&&s.file&&document.querySelectorAll('[data-c=open'+s.file+']').length===1&&document.querySelector('#d'+b.dataset.day+' [data-c=open'+s.file+']'))));
   if(!d.online)bar(1,'โน้ตบุ๊กไม่ออนไลน์','เช็กเน็ตและโปรแกรมที่โน้ตบุ๊ก');
   else if(!s.display)bar(1,'ยังไม่พบจอ extend','เช็กสายจอหรือเครื่องสวิตช์');
-  else bar(0,s.file===5?'กำลังเล่นวิดีโอหน้าปก':s.file===11?'กำลังฉายเปิดตัววงเสวนา':s.file?'กำลังฉาย '+s.file+'. '+title(s.file):'พร้อมใช้งาน',s.file===5?'เล่นวนซ้ำ':s.file===11?'มาตรฐานและความปลอดภัย':s.file?'หน้า '+s.page+' จาก '+s.pages:'กดเลือกไฟล์ได้เลย');
+  else{const e=s.file&&document.querySelector('[data-c=open'+s.file+']');bar(0,s.file?'กำลังฉาย '+(e?e.dataset.n:'ไฟล์ที่ '+s.file):'พร้อมใช้งาน',!s.file?'กดเลือกไฟล์ได้เลย':e&&e.dataset.k||'หน้า '+s.page+' จาก '+s.pages)}
 }
 function day(n){for(const k of ['7','8']){$('d'+k).hidden=k!==n;$('t'+k).setAttribute('aria-selected',k===n)}store.set('sr_day',n);scrollTo(0,0)}
 async function refresh(){clearTimeout(timer);try{show(await call())}catch(e){bar(1,'มือถือเชื่อมต่อไม่ได้','กำลังลองใหม่')}if(pin&&!document.hidden)timer=setTimeout(refresh,1500)}
