@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>นับถอยหลัง · AGA Conference 2027</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--cream:#fdf8f1;--paper:#fff;--ink:#111015;--mute:#5d5b58;--line:#e7dfd2;--g:#07524d;--g2:#004a41;--mint:#a3d7bc;--y:#fdc600;--o:#ff7206;--red:#b3261e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--cream);color:var(--ink);font:16px/1.55 Prompt,"Noto Sans Thai",system-ui,sans-serif}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+h1,p{margin:0}
+.pill{display:inline-block;padding:.25em .9em;border-radius:999px;background:var(--y);color:var(--ink);font-family:Archivo,Prompt,sans-serif;font-weight:700;white-space:nowrap}
+.digits{font-family:Archivo,Prompt,sans-serif;font-weight:700;line-height:.95;white-space:nowrap;display:inline-flex}
+.digits i{font-style:normal;display:inline-block;width:.64em;text-align:center}
+.digits i.c{width:.3em}
+
+/* เลือก Hall */
+#pick{max-width:520px;margin:0 auto;padding:28px 18px}
+#pick img{width:140px}
+#pick h1{font-size:26px;margin:22px 0 14px}
+#pick a{display:grid;place-items:center;min-height:60px;margin-bottom:10px;border-radius:999px;background:var(--g);color:#fff;font-size:20px;font-weight:600;text-decoration:none}
+
+/* จอใหญ่ */
+#screen{--bg:var(--cream);--fg:var(--g);--sub:var(--mute);position:fixed;inset:0;overflow:hidden;background:var(--bg);color:var(--fg);display:grid;grid-template-rows:auto 1fr auto;padding:min(3vw,5vh) 4vw;transition:background .6s}
+#screen.l1{--bg:#fdc600;--fg:#111015;--sub:#3a3320}
+#screen.l2{--bg:#ff7206;--fg:#111015;--sub:#2c1500}
+#screen.l3{--bg:#b3261e;--fg:#fff;--sub:#ffe3df}
+#screen .top{display:flex;justify-content:space-between;align-items:center}
+#screen .top span:first-child{background:var(--cream);border-radius:1vw;padding:.6vw 1vw;line-height:0}
+#screen .top img{width:clamp(100px,11vw,210px)}
+#screen .pill{font-size:clamp(14px,1.7vw,32px)}
+#screen .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;text-align:center}
+#sLabel{font-size:clamp(18px,3vw,58px);font-weight:600;line-height:1.3}
+#screen .digits{font-size:min(31vw,56vh)}
+#screen .digits.long{font-size:min(25vw,56vh)}
+#screen .foot{display:grid;gap:1.4vh}
+.track{position:relative;height:clamp(10px,1.6vh,18px);border-radius:99px;background:color-mix(in srgb,var(--fg) 18%,transparent)}
+.track b{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--fg)}
+.track u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--bg,#fff)}
+#screen .info{display:flex;justify-content:space-between;font-size:clamp(14px,1.6vw,30px);color:var(--sub);font-weight:500}
+#alert{position:absolute;inset:0;background:var(--g);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1vh;animation:pop .35s ease-out}
+#alert.l2{background:#ff7206;color:#111015}#alert.l1{background:#fdc600;color:#111015}#alert.l3{background:#b3261e}
+#alert p{font-size:min(7vw,12vh);font-weight:600;line-height:1.3}
+#alert strong{font-family:Archivo,Prompt,sans-serif;font-size:min(34vw,54vh);line-height:.95}
+@keyframes pop{from{opacity:0;transform:scale(1.06)}}
+#start{position:absolute;left:50%;top:min(3vw,5vh);transform:translateX(-50%);z-index:2;border:2px solid #fff;border-radius:999px;padding:.7em 1.4em;background:var(--g);color:#fff;font-weight:600;font-size:clamp(15px,1.5vw,24px)}
+.off{color:var(--red)!important}
+.l3 .off{color:#fff!important}
+
+/* รีโมต */
+#remote{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+#remote header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#remote header img{width:96px}
+#link{padding:8px 14px;border-radius:12px;background:#e3f1e9;color:var(--g);font-size:15px;font-weight:500}
+#link.bad{background:#fbe3df;color:#8f1d15}
+#face{--bg:var(--g);background:var(--g);color:#fff;border-radius:22px;padding:18px 18px 20px;text-align:center;--fg:#fff}
+#face.l1{background:var(--y);color:var(--ink);--fg:var(--ink);--bg:var(--y)}#face.l2{background:var(--o);color:var(--ink);--fg:var(--ink);--bg:var(--o)}#face.l3{background:var(--red);--bg:var(--red)}
+#face .digits{font-size:min(25vw,112px);margin:6px 0 14px}
+#face .digits.long{font-size:min(20vw,92px)}
+#rLabel{font-weight:600}
+#rNext{margin-top:12px;font-size:15px;white-space:pre-line}
+#remote h2{font-size:15px;margin:4px 0 -6px;color:var(--mute);font-weight:600}
+.durs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.durs button{border:2px solid var(--line);border-radius:16px;background:var(--paper);min-height:72px;line-height:1.15;font-size:14px;color:var(--mute)}
+.durs b{display:block;font:700 28px/1.1 Archivo,sans-serif;color:var(--ink)}
+.durs [aria-pressed=true]{border-color:var(--g);background:#e3f1e9;color:var(--g)}
+.durs [aria-pressed=true] b{color:var(--g)}
+#go{min-height:84px;border:0;border-radius:22px;background:var(--g);color:#fff;font-size:26px;font-weight:700}
+#go.pause{background:var(--y);color:var(--ink)}
+.adj{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.adj button,.two button{min-height:54px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ask{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}.ask b{color:#fff!important}
+.marks{display:flex;flex-wrap:wrap;gap:6px}
+.marks span{padding:4px 12px;border-radius:99px;border:1.5px solid var(--line);font-size:15px;font-weight:500}
+.marks .done{color:var(--mute);background:var(--line);text-decoration:line-through}
+.marks .nx{border-color:var(--o);background:#fff0e4;font-weight:700}
+#open{color:var(--g);font-weight:600;text-align:center;padding:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="pick" hidden><img src="logo.png" alt="Advance Group Asia"><h1 id="pT">เลือก Hall</h1><div id="pL"></div></div>
+
+<div id="screen" hidden>
+  <div class="top"><span><img src="logo.png" alt="Advance Group Asia"></span><span class="pill" id="sHall"></span></div>
+  <div class="mid"><div id="sLabel"></div><div class="digits" id="sD" role="timer"></div></div>
+  <div class="foot"><div class="track" id="sT"></div><div class="info"><span id="sL"></span><span id="sR"></span></div></div>
+  <div id="alert" role="alert" hidden><p>เหลือเวลา</p><strong id="aN"></strong><p>นาที</p></div>
+  <button id="start" type="button">เปิดเต็มจอ</button>
+</div>
+
+<div id="remote" hidden>
+  <header><img src="logo.png" alt="Advance Group Asia"><span class="pill" id="rHall"></span></header>
+  <div id="link" role="status">กำลังเชื่อมต่อ</div>
+  <div id="face"><div id="rLabel"></div><div class="digits" id="rD" role="timer"></div><div class="track" id="rT"></div><div id="rNext"></div></div>
+  <button id="go" type="button">เริ่มจับเวลา</button>
+  <h2>เลือกเวลา</h2>
+  <div class="durs" id="durs"></div>
+  <h2>ปรับเวลา (นาที)</h2>
+  <div class="adj"><button type="button" data-a="-5">−5</button><button type="button" data-a="-1">−1</button><button type="button" data-a="1">+1</button><button type="button" data-a="5">+5</button></div>
+  <h2>แจ้งเตือนเมื่อเหลือ (นาที)</h2>
+  <div class="marks" id="marks"></div>
+  <div class="two"><button type="button" id="reset">เริ่มใหม่</button><button type="button" id="chime"></button></div>
+  <a id="open" target="_blank" rel="noopener">เปิดหน้าจอมอนิเตอร์</a>
+</div>
+
+<script>
+const API='https://zhdigumxkjfvrkkmqqpk.supabase.co/rest/v1/rpc/',KEY='sb_publishable_MTkVxwcz5UOVcnXJ4i1WBQ_QllM4MuY';
+const DUR=[45,60,75],MARKS=[60,45,30,15,5,2],SHOW_MS=8000;
+const $=i=>document.getElementById(i),qs=new URLSearchParams(location.search);
+const HALL=(qs.get('hall')||'').toLowerCase().replace(/[^a-z0-9]/g,''),SCREEN=qs.get('page')==='screen';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const key=new URLSearchParams(location.hash.slice(1)).get('k')||store.get('ct_'+HALL)||'';
+let st=null,off=0,best=1e9,bestAt=0,okAt=0,prev=null,seq=0,shown=0,ctx=null,alertT=0,busy=false;
+
+async function rpc(fn,p){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+  try{const r=await fetch(API+fn,{method:'POST',signal:ac.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(p||{})});
+    if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}
+}
+/* เวลายึดนาฬิกาเซิร์ฟเวอร์ เครื่องไหนนาฬิกาเพี้ยนก็ตรงกัน และเน็ตหลุดก็ยังนับต่อ */
+async function sync(fn,p){
+  const n=++seq,a=performance.now(),d=await rpc(fn,p),b=performance.now();
+  if(d.error)return d;
+  const rtt=b-a;
+  if(rtt<=best||b-bestAt>60000){best=rtt;bestAt=b;off=d.now_ms-(a+b)/2}
+  okAt=b;if(n>shown){shown=n;st=d}
+  return d;
+}
+const now=()=>performance.now()+off;
+const left=()=>!st?0:st.status==='run'?st.ends_ms-now():st.remain_ms;
+const level=ms=>ms<=2*6e4?3:ms<=5*6e4?2:ms<=15*6e4?1:0;
+function text(ms){const s=ms>=0?Math.ceil(ms/1000):Math.floor(-ms/1000);return(ms<0?'+':'')+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function digits(el,t){if(el.dataset.t===t)return;el.dataset.t=t;el.classList.toggle('long',t.length>5);el.innerHTML=[...t].map(c=>'<i'+(c===':'?' class="c"':'')+'>'+c+'</i>').join('')}
+function track(el,ms){
+  const T=Math.max(st.duration_s*1000,ms),k=T+'';
+  if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML='<b></b>'+MARKS.filter(m=>m*6e4<T).map(m=>'<u style="left:'+(m*6e4/T*100)+'%"></u>').join('')}
+  el.firstChild.style.width=Math.max(0,Math.min(100,ms/T*100))+'%';
+}
+function clock(ms){return new Date(ms).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'}).replace(':','.')+' น.'}
+function beep(n){
+  if(!ctx)return;const t=ctx.currentTime;
+  for(let i=0;i<n;i++){const o=ctx.createOscillator(),g=ctx.createGain(),s=t+i*.45;o.frequency.value=880;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.35,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.4);o.connect(g);g.connect(ctx.destination);o.start(s);o.stop(s+.42)}
+}
+function unlock(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}}
+/* เตือนเฉพาะตอนนาฬิกาเดินผ่านจุดจริง ไม่เตือนตอนเปิดหน้าใหม่หรือกดปรับเวลา */
+function cross(ms){
+  let hit=null;
+  if(st.status==='run'&&prev&&prev.end===st.ends_ms)for(const m of[...MARKS,0])if(prev.ms>m*6e4&&ms<=m*6e4&&ms>m*6e4-15000)hit=m;
+  prev=st.status==='run'?{ms,end:st.ends_ms}:null;
+  return hit;
+}
+async function awake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
+
+function screenPage(){
+  $('screen').hidden=false;document.title='จอนับถอยหลัง · AGA Conference 2027';
+  const poll=async()=>{try{const d=await sync('timer_get',{p_hall:HALL,p_screen:true});if(d.error){$('sLabel').textContent='ลิงก์ไม่ถูกต้อง';return}}catch(e){}setTimeout(poll,1000)};
+  const full=()=>{unlock();awake();if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})};
+  $('start').onclick=full;
+  document.addEventListener('fullscreenchange',()=>{$('start').hidden=!!document.fullscreenElement});
+  document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')full()});
+  poll();awake();
+  setInterval(()=>{
+    if(!st)return;
+    const ms=left(),l=st.status==='idle'?0:level(ms),hit=cross(ms);
+    $('screen').className=l?'l'+l:'';
+    $('sHall').textContent=st.name;digits($('sD'),text(ms));track($('sT'),ms);
+    $('sLabel').textContent=ms<=0&&st.status!=='idle'?'หมดเวลา':st.status==='pause'?'หยุดชั่วคราว':st.status==='idle'?'เตรียมเริ่ม':'เวลาที่เหลือ';
+    const dead=performance.now()-okAt>8000;
+    $('sL').textContent=dead?'เน็ตหลุด นับต่อจากในเครื่อง':'เวลาทั้งหมด '+Math.round(st.duration_s/60)+' นาที';$('sL').className=dead?'off':'';
+    $('sR').textContent=st.status==='run'&&ms>0?'สิ้นสุด '+clock(st.ends_ms):'';
+    if(hit!==null){
+      if(st.chime)beep(hit===0?4:hit<=5?3:2);
+      if(hit>0){$('aN').textContent=hit;$('alert').className='l'+level(hit*6e4);$('alert').hidden=false;alertT=performance.now()+SHOW_MS}
+    }
+    if(!$('alert').hidden&&(performance.now()>alertT||st.status!=='run'))$('alert').hidden=true;
+  },100);
+}
+
+function remotePage(){
+  $('remote').hidden=false;document.title='รีโมตจับเวลา · AGA Conference 2027';
+  const link=(b,t)=>{$('link').className=b?'bad':'';$('link').textContent=t};
+  if(!key){link(1,'ลิงก์ไม่ครบ เปิดจากลิงก์เต็มที่มี #k= ต่อท้าย');return}
+  $('durs').innerHTML=DUR.map(d=>'<button type="button" data-d="'+d+'"><b>'+d+'</b>นาที</button>').join('');
+  $('open').href=location.pathname+'?hall='+HALL+'&page=screen';
+  let timer=0,stop=false;
+  const bad=d=>{if(!d.error)return false;if(d.error==='key'||d.error==='hall'){stop=true;link(1,'ลิงก์ไม่ถูกต้อง เปิดจากลิงก์ที่ได้รับอีกครั้ง')}return true};
+  const poll=async()=>{clearTimeout(timer);if(!busy)try{const d=await sync('timer_set',{p_hall:HALL,p_key:key});if(!bad(d))store.set('ct_'+HALL,key)}catch(e){}if(!stop&&!document.hidden)timer=setTimeout(poll,1500)};
+  const send=async(c,v)=>{
+    if(busy||stop)return;busy=true;unlock();if(navigator.vibrate)navigator.vibrate(20);
+    try{bad(await sync('timer_set',{p_hall:HALL,p_key:key,p_cmd:c,p_val:v===undefined?null:v}))}
+    catch(e){okAt=0;link(1,'ส่งคำสั่งไม่สำเร็จ กดใหม่อีกครั้ง')}
+    busy=false;clearTimeout(timer);timer=setTimeout(poll,1500);
+  };
+  /* กันกดพลาดตอนนาฬิกาเดินอยู่ ต้องกดซ้ำภายใน 3 วินาที */
+  let armed=null;
+  const arm=(b,label,fn)=>{
+    if(!st||st.status==='idle'){fn();return}
+    if(armed&&armed.b===b){armed.off();fn();return}
+    if(armed)armed.off();
+    const h=b.innerHTML;b.classList.add('ask');b.innerHTML=label;
+    const t=setTimeout(()=>armed&&armed.b===b&&armed.off(),3000);
+    armed={b,off(){clearTimeout(t);b.classList.remove('ask');b.innerHTML=h;armed=null}};
+  };
+  $('go').onclick=()=>st&&send(st.status==='run'?'pause':'start');
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>arm(b,'<b>'+b.dataset.d+'</b>กดซ้ำ',()=>send('set',+b.dataset.d)));
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>send('add',+b.dataset.a));
+  $('reset').onclick=()=>arm($('reset'),'กดซ้ำเพื่อเริ่มใหม่',()=>send('reset'));
+  $('chime').onclick=()=>st&&send('chime',st.chime?0:1);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!stop)poll()});
+  poll();awake();
+  setInterval(()=>{
+    if(!st||stop)return;
+    const ms=left(),l=st.status==='idle'?0:level(ms),hit=cross(ms),run=st.status==='run';
+    $('rHall').textContent=st.name;$('face').className=l?'l'+l:'';digits($('rD'),text(ms));track($('rT'),ms);
+    $('rLabel').textContent=ms<=0&&st.status!=='idle'?'หมดเวลา':run?'กำลังนับถอยหลัง':st.status==='pause'?'หยุดชั่วคราว':'พร้อมเริ่ม';
+    const nx=MARKS.find(m=>m*6e4<ms);
+    $('rNext').textContent=ms<=0?'เกินเวลาแล้ว':(nx?'เตือนครั้งถัดไปเมื่อเหลือ '+nx+' นาที':'ไม่มีการเตือนแล้ว')+(run?'\nสิ้นสุด '+clock(st.ends_ms):'');
+    $('go').textContent=run?'หยุดชั่วคราว':st.status==='pause'?'นับต่อ':'เริ่มจับเวลา';$('go').className=run?'pause':'';
+    document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d*60===st.duration_s));
+    const mk=MARKS.filter(m=>m*60<st.duration_s||m*6e4<ms).map(m=>'<span class="'+(m*6e4>=ms?'done':m===nx?'nx':'')+'">'+m+'</span>').join('');
+    if($('marks').dataset.h!==mk){$('marks').dataset.h=mk;$('marks').innerHTML=mk}
+    $('chime').textContent='เสียงเตือนบนจอ: '+(st.chime?'เปิด':'ปิด');
+    if(performance.now()-okAt>8000)link(1,'เชื่อมต่อไม่ได้ กำลังลองใหม่');else if(!st.screen)link(1,'ยังไม่ได้เปิดหน้าจอมอนิเตอร์');else link(0,'จอมอนิเตอร์เชื่อมต่ออยู่');
+    if(hit!==null&&navigator.vibrate)navigator.vibrate([300,150,300,150,300]);
+  },200);
+}
+
+if(!HALL){
+  $('pick').hidden=false;$('pT').textContent=SCREEN?'เลือก Hall ของจอนี้':'เลือก Hall ที่จะคุม';
+  rpc('timer_halls').then(h=>{$('pL').innerHTML=h.map(x=>'<a href="?hall='+x.code+(SCREEN?'&page=screen':'')+'">'+x.name+'</a>').join('')}).catch(()=>{$('pL').textContent='เชื่อมต่อไม่ได้ ลองรีเฟรชอีกครั้ง'});
+}else if(SCREEN)screenPage();else remotePage();
+</script>
+</body>
+</html>
