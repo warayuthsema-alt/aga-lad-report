@@ -437,7 +437,7 @@ function tick() {
     $('nowTitle').textContent = cur.title;
     $('nowWho').textContent = cur.speaker ? 'โดย ' + cur.speaker : '';
     $('nowTime').textContent = cur.start + ' – ' + cur.end + ' น.';
-    $('nowLeft').textContent = 'เหลืออีก ' + left(cur.e - m);
+    $('nowLeft').textContent = '';
     $('nowBar').style.width = ((m - cur.s) / (cur.e - cur.s) * 100) + '%';
   } else {
     now.classList.add('idle');
@@ -491,7 +491,12 @@ function spot() {
     showCd('เริ่มในอีก', wait, 100 - Math.min(1, wait / 30) * 100);
   } else {
     $('spK').textContent = 'หัวข้อสุดท้ายของวันนี้';
-    showCd('เหลือเวลาอีก', cur.e - m, (m - cur.s) / (cur.e - cur.s) * 100);
+    /* last topic running: show its time range instead of a remaining-time count */
+    $('spLab').textContent = 'กำลังบรรยาย';
+    $('spCd').textContent = cur.start + '–' + cur.end;
+    $('spCd').classList.remove('long'); $('spCd').classList.add('xl');
+    $('spUnit').textContent = 'น.';
+    $('spBar').style.width = Math.max(0, Math.min(100, (m - cur.s) / (cur.e - cur.s) * 100)) + '%';
   }
   $('spT').textContent = s.title;
   $('spW').textContent = s.speaker ? 'โดย ' + s.speaker : '';
