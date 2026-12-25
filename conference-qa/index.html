@@ -133,6 +133,12 @@ body.p-screen{height:100vh;overflow:hidden}
 #screen .ql li{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 #screen .ql li::marker{color:var(--o)}
 #screen .ql .who{margin-top:.3vw;font-size:.55em;font-weight:500}
+/* QR ค้างข้างคำถาม ให้สแกนถามได้ตลอด */
+#screen .withqr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3.5vw}
+#screen .side{text-align:center;font-weight:600;line-height:1.35;font-size:clamp(14px,1.6vw,30px);color:var(--g)}
+#screen .side .qr{padding:.9vw;border-radius:1.4vw;margin-bottom:.8vw;border:.3vw solid var(--g)}
+#screen .side .qr:empty{display:none}
+#screen .side .qr svg{width:min(18vw,36vh)}
 #screen .foot{display:flex;justify-content:space-between;font-size:clamp(11px,1vw,18px)}
 .fade{animation:fade .6s ease-out}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}}
@@ -559,7 +565,7 @@ window.QA_CFG = window.QA_CFG || {
   /* ---------- จอใหญ่ ---------- */
   function screen() {
     document.body.classList.add('p-screen');
-    let ver = '', key = null, busy = false, idleQr = '';
+    let ver = '', key = null, busy = false, idleQr = '', last = [null];
     const fit = () => {
       const q = document.querySelector('#sBody .q');
       if (!q) return;
@@ -573,11 +579,13 @@ window.QA_CFG = window.QA_CFG || {
       const k = (it ? it.text + '|' + it.name : 'idle') + '#' + queue.map((x) => x.text + '|' + x.name).join('#');
       if (k === key) return;
       key = k;
+      last = [it, queue];
+      const side = '<div class="side"><div class="qr">' + idleQr + '</div>สแกนเพื่อ<br>ส่งคำถาม</div></div>';
       $('sBody').innerHTML = it
-        ? '<div class="fade"><div class="k"><i></i>คำถามจากผู้ฟัง</div><p class="q">' + esc(it.text) + '</p><div class="who">— ' + nm(it) + '</div>' +
-          (queue.length ? '<div class="nextq"><div class="nk">คำถามถัดไป</div><ol>' + queue.map((x) => '<li class="clamp">' + esc(x.text) + ' <span>— ' + nm(x) + '</span></li>').join('') + '</ol></div>' : '') + '</div>'
+        ? '<div class="withqr"><div class="fade"><div class="k"><i></i>คำถามจากผู้ฟัง</div><p class="q">' + esc(it.text) + '</p><div class="who">— ' + nm(it) + '</div>' +
+          (queue.length ? '<div class="nextq"><div class="nk">คำถามถัดไป</div><ol>' + queue.map((x) => '<li class="clamp">' + esc(x.text) + ' <span>— ' + nm(x) + '</span></li>').join('') + '</ol></div>' : '') + '</div>' + side
         : queue.length
-        ? '<div class="fade"><div class="k"><i></i>คำถามที่จะถามต่อไป</div><ol class="ql q">' + queue.map((x) => '<li>' + esc(x.text) + '<div class="who">— ' + nm(x) + '</div></li>').join('') + '</ol></div>'
+        ? '<div class="withqr"><div class="fade"><div class="k"><i></i>คำถามที่จะถามต่อไป</div><ol class="ql q">' + queue.map((x) => '<li>' + esc(x.text) + '<div class="who">— ' + nm(x) + '</div></li>').join('') + '</ol></div>' + side
         : '<div class="idle fade"><div class="qr">' + idleQr + '</div><div><h1>สแกนเพื่อ<br><b>ส่งคำถาม</b>ถึงวิทยากร</h1><p>พิมพ์คำถามได้จากมือถือ ไม่ต้องลงทะเบียน</p></div></div>';
       fit();
     };
@@ -589,7 +597,7 @@ window.QA_CFG = window.QA_CFG || {
         if (!r.same) { ver = r.v; $('sHall').textContent = r.name; $('sSess').textContent = r.session || ''; show(r.item, r.queue); }
       } catch (e) {} finally { busy = false; }
     };
-    loadQr().then(() => { idleQr = qrSvg(link('ask', HALL)); if (key === 'idle#') { key = null; show(null); } }).catch(() => {});
+    loadQr().then(() => { idleQr = qrSvg(link('ask', HALL)); key = null; show(last[0], last[1]); }).catch(() => {});
     show(null); load();
     setInterval(load, 3000);
     window.addEventListener('resize', fit);
