@@ -111,6 +111,10 @@ body.p-screen{height:100vh;overflow:hidden}
 #screen .top .r{display:flex;align-items:center;gap:2vw;text-align:right;font-size:clamp(14px,1.5vw,28px);color:var(--g);font-weight:600}
 #screen .blocks{--b:clamp(48px,6vw,110px)}
 #screen .body{display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden}
+#screen .miniqr{position:fixed;right:4.2vw;bottom:5.2vw;background:#fff;border-radius:1.2vw;padding:.9vw .9vw .6vw;text-align:center;line-height:0;box-shadow:0 .3vw 1.2vw rgba(17,16,21,.08)}
+#screen .miniqr svg{width:min(11vw,20vh);height:auto}
+#screen .miniqr b{display:block;line-height:1.2;margin-top:.5vw;font-size:clamp(11px,1vw,20px);color:var(--g)}
+#screen.withqr .body{padding-right:calc(min(11vw,20vh) + 4vw)}
 #screen .k{display:inline-flex;align-items:center;gap:.6em;font-size:clamp(14px,1.6vw,30px);font-weight:700;color:var(--g);margin-bottom:1.4vw}
 #screen .k i{width:.7em;height:.7em;border-radius:50%;background:var(--o)}
 #screen .q{margin:0;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
@@ -246,6 +250,7 @@ body.p-screen{height:100vh;overflow:hidden}
     <div class="r"><span class="hallpill" id="sHall"></span><span id="sSess"></span><div class="blocks"><i></i><i></i><i></i><i></i></div></div>
   </div>
   <div class="body" id="sBody"></div>
+  <div class="miniqr" id="sMiniQr" hidden></div>
   <div class="foot tl"><span>ADVANCE GROUP ASIA CONFERENCE 2027</span><span>ADVANCE STANDARD FOR ADVANCE LIVING</span></div>
 </div>
 
@@ -564,6 +569,13 @@ window.QA_CFG = window.QA_CFG || {
       while (size > 18 && $('sBody').scrollHeight > $('sBody').clientHeight) { size -= 2; q.style.fontSize = size + 'px'; }
     };
     const nm = (x) => x.name ? esc(x.name) : 'ผู้ฟังไม่ระบุชื่อ';
+    // QR เล็กมุมขวาล่าง ตอนมีคำถามหรือคิวขึ้นจอ ให้ผู้ฟังยังสแกนส่งคำถามได้
+    const mini = () => {
+      const on = key !== 'idle#' && !!idleQr;
+      $('sMiniQr').hidden = !on;
+      $('screen').classList.toggle('withqr', on);
+      if (on && !$('sMiniQr').firstChild) $('sMiniQr').innerHTML = idleQr + '<b>สแกนส่งคำถาม</b>';
+    };
     const show = (it, queue) => {
       queue = (queue || []).slice(0, it ? 3 : 4);
       const k = (it ? it.text + '|' + it.name : 'idle') + '#' + queue.map((x) => x.text + '|' + x.name).join('#');
@@ -575,6 +587,7 @@ window.QA_CFG = window.QA_CFG || {
         : queue.length
         ? '<div class="fade"><div class="k"><i></i>คำถามที่จะถามต่อไป</div><ol class="ql q">' + queue.map((x) => '<li>' + esc(x.text) + '<div class="who">— ' + nm(x) + '</div></li>').join('') + '</ol></div>'
         : '<div class="idle fade"><div class="qr">' + idleQr + '</div><div><h1>สแกนเพื่อ<br><b>ส่งคำถาม</b>ถึงวิทยากร</h1><p>พิมพ์คำถามได้จากมือถือ ไม่ต้องลงทะเบียน</p></div></div>';
+      mini();
       fit();
     };
     const load = async () => {
@@ -585,7 +598,7 @@ window.QA_CFG = window.QA_CFG || {
         if (!r.same) { ver = r.v; $('sHall').textContent = r.name; $('sSess').textContent = r.session || ''; show(r.item, r.queue); }
       } catch (e) {} finally { busy = false; }
     };
-    loadQr().then(() => { idleQr = qrSvg(link('ask', HALL)); if (key === 'idle#') { key = null; show(null); } }).catch(() => {});
+    loadQr().then(() => { idleQr = qrSvg(link('ask', HALL)); if (key === 'idle#') { key = null; show(null); } else { mini(); fit(); } }).catch(() => {});
     show(null); load();
     setInterval(load, 3000);
     window.addEventListener('resize', fit);
