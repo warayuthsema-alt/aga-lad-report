@@ -443,7 +443,7 @@ window.QA_CFG = window.QA_CFG || {
       const list = items.filter((q) => q.status === tab).sort((a, b) => tab === 'new' ? b.t - a.t : (tab === 'star' || tab === 'next') ? a.u - b.u : b.u - a.u);
       $('mList').innerHTML = list.length ? list.map((q, i) => '<article class="card' + (q.status === 'star' ? ' star' : q.status === 'next' ? ' next' : '') + (fresh.has(q.id) ? ' fresh' : '') + '">' +
         '<button class="txt" type="button" data-big="' + esc(q.id) + '" title="แตะเพื่ออ่านตัวใหญ่">' + esc(q.text) + '</button>' +
-        '<div class="meta">' + (q.status === 'next' ? '<span class="qno">คิวที่ ' + (i + 1) + '</span>' : '') + '<b>' + who(q) + '</b><span>' + ago(q.t) + '</span>' + (q.session ? '<span>· ' + esc(q.session) + '</span>' : '') + '</div>' +
+        '<div class="meta">' + (q.status === 'next' ? '<span class="qno">คิวที่ ' + (i + 1) + '</span>' : '') + '<b>' + who(q) + '</b>' + (q.session ? '<span>· ' + esc(q.session) + '</span>' : '') + '</div>' +
         '<div class="acts">' + actions(q) + '</div></article>').join('')
         : '<p class="empty">' + { new: 'ยังไม่มีคำถามใหม่ คำถามจะเด้งขึ้นที่นี่เอง', star: 'ยังไม่ได้คัดคำถามไว้', next: 'ยังไม่มีคำถามในคิว กด เข้าคิวขึ้นจอ ที่คำถาม แล้วจอใหญ่จะแสดงเป็นคำถามถัดไป', asked: 'ยังไม่มีคำถามที่ถามแล้ว', hidden: 'ไม่มีคำถามที่ซ่อน' }[tab] + '</p>';
       fresh.clear();
