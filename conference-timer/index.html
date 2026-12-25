@@ -31,9 +31,13 @@ h1,p{margin:0}
 
 /* จอใหญ่ */
 #screen{--bg:var(--cream);--fg:var(--g);--sub:var(--mute);position:fixed;inset:0;overflow:hidden;background:var(--bg);color:var(--fg);display:grid;grid-template-rows:auto 1fr auto;padding:min(3vw,5vh) 4vw;transition:background .6s}
-#screen.l1{--bg:#fdc600;--fg:#111015;--sub:#3a3320}
-#screen.l2{--bg:#ff7206;--fg:#111015;--sub:#2c1500}
-#screen.l3{--bg:#b3261e;--fg:#fff;--sub:#ffe3df}
+/* ไล่สีตามจุดเตือน: เหลืองอ่อน → แดง (ใช้ทั้งจอ แจ้งเตือน และรีโมต) */
+.m60{--bg:#fff6c4!important;--fg:#111015!important;--sub:#111015!important}
+.m45{--bg:#ffeb8a!important;--fg:#111015!important;--sub:#111015!important}
+.m30{--bg:#ffd633!important;--fg:#111015!important;--sub:#111015!important}
+.m15{--bg:#ffab1a!important;--fg:#111015!important;--sub:#111015!important}
+.m5{--bg:#ff6a13!important;--fg:#111015!important;--sub:#111015!important}
+.m2{--bg:#c4161c!important;--fg:#fff!important;--sub:#fff!important}
 #screen .top{display:flex;justify-content:space-between;align-items:center}
 #screen .top span:first-child{background:var(--cream);border-radius:1vw;padding:.6vw 1vw;line-height:0}
 #screen .top img{width:clamp(100px,11vw,210px)}
@@ -42,19 +46,28 @@ h1,p{margin:0}
 #sLabel{font-size:clamp(18px,3vw,58px);font-weight:600;line-height:1.3}
 #screen .digits{font-size:min(31vw,56vh)}
 #screen .digits.long{font-size:min(25vw,56vh)}
+/* มีคำถามขึ้นจอจากระบบถาม-ตอบ: ย่อเวลา แล้วแสดงคำถามให้วิทยากรอ่าน */
+#sQ{width:100%;min-height:0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:1.5vh;border-top:3px solid color-mix(in srgb,var(--fg) 25%,transparent);padding-top:1.5vh}
+#sQ small{font-size:clamp(14px,1.7vw,32px);font-weight:600}
+#sQt{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+#screen.q .mid{gap:1vh;justify-content:flex-start;min-height:0}
+#screen.q .digits,#screen.q .digits.long{font-size:min(15vw,26vh)}
+#screen.q #sLabel{font-size:clamp(14px,1.7vw,32px)}
 #screen .foot{display:grid;gap:1.4vh}
 .track{position:relative;height:clamp(10px,1.6vh,18px);border-radius:99px;background:color-mix(in srgb,var(--fg) 18%,transparent)}
 .track b{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--fg)}
 .track u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--bg,#fff)}
 #screen .info{display:flex;justify-content:space-between;font-size:clamp(14px,1.6vw,30px);color:var(--sub);font-weight:500}
-#alert{position:absolute;inset:0;background:var(--g);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1vh;animation:pop .35s ease-out}
-#alert.l2{background:#ff7206;color:#111015}#alert.l1{background:#fdc600;color:#111015}#alert.l3{background:#b3261e}
+#alert{position:absolute;inset:0;z-index:3;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1vh;animation:pop .35s ease-out,flash 1s .35s ease-in-out 7 alternate}
+@keyframes flash{from{background:var(--bg)}to{background:color-mix(in srgb,var(--bg) 70%,#fff)}}
+#alert.m2{animation-name:pop,flash2}
+@keyframes flash2{from{background:var(--bg)}to{background:#6d0a0e}}
 #alert p{font-size:min(7vw,12vh);font-weight:600;line-height:1.3}
 #alert strong{font-family:Archivo,Prompt,sans-serif;font-size:min(34vw,54vh);line-height:.95}
 @keyframes pop{from{opacity:0;transform:scale(1.06)}}
 #start{position:absolute;left:50%;top:min(3vw,5vh);transform:translateX(-50%);z-index:2;border:2px solid #fff;border-radius:999px;padding:.7em 1.4em;background:var(--g);color:#fff;font-weight:600;font-size:clamp(15px,1.5vw,24px)}
 .off{color:var(--red)!important}
-.l3 .off{color:#fff!important}
+.m2 .off{color:#fff!important}
 
 /* รีโมต */
 #remote{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
@@ -62,8 +75,7 @@ h1,p{margin:0}
 #remote header img{width:96px}
 #link{padding:8px 14px;border-radius:12px;background:#e3f1e9;color:var(--g);font-size:15px;font-weight:500}
 #link.bad{background:#fbe3df;color:#8f1d15}
-#face{--bg:var(--g);background:var(--g);color:#fff;border-radius:22px;padding:18px 18px 20px;text-align:center;--fg:#fff}
-#face.l1{background:var(--y);color:var(--ink);--fg:var(--ink);--bg:var(--y)}#face.l2{background:var(--o);color:var(--ink);--fg:var(--ink);--bg:var(--o)}#face.l3{background:var(--red);--bg:var(--red)}
+#face{--bg:var(--g);background:var(--bg);color:var(--fg);transition:background .6s;border-radius:22px;padding:18px 18px 20px;text-align:center;--fg:#fff}
 #face .digits{font-size:min(25vw,112px);margin:6px 0 14px}
 #face .digits.long{font-size:min(20vw,92px)}
 #rLabel{font-weight:600}
@@ -82,9 +94,10 @@ h1,p{margin:0}
 .ask{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}.ask b{color:#fff!important}
 .marks{display:flex;flex-wrap:wrap;gap:6px}
 .marks span{padding:4px 12px;border-radius:99px;border:1.5px solid var(--line);font-size:15px;font-weight:500}
-.marks .done{color:var(--mute);background:var(--line);text-decoration:line-through}
-.marks .nx{border-color:var(--o);background:#fff0e4;font-weight:700}
-#open{color:var(--g);font-weight:600;text-align:center;padding:10px}
+.marks span{background:var(--bg);color:var(--fg);border-color:transparent}
+.marks .done{opacity:.4;text-decoration:line-through}
+.marks .nx{border-color:var(--ink);font-weight:700}
+#open,#mc{color:var(--g);font-weight:600;text-align:center;padding:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -93,7 +106,7 @@ h1,p{margin:0}
 
 <div id="screen" hidden>
   <div class="top"><span><img src="logo.png" alt="Advance Group Asia"></span><span class="pill" id="sHall"></span></div>
-  <div class="mid"><div id="sLabel"></div><div class="digits" id="sD" role="timer"></div></div>
+  <div class="mid"><div id="sLabel"></div><div class="digits" id="sD" role="timer"></div><div id="sQ" hidden><small>คำถามจากผู้ฟัง</small><div id="sQt"></div><small id="sQw"></small></div></div>
   <div class="foot"><div class="track" id="sT"></div><div class="info"><span id="sL"></span><span id="sR"></span></div></div>
   <div id="alert" role="alert" hidden><p>เหลือเวลา</p><strong id="aN"></strong><p>นาที</p></div>
   <button id="start" type="button">เปิดเต็มจอ</button>
@@ -112,6 +125,7 @@ h1,p{margin:0}
   <div class="marks" id="marks"></div>
   <div class="two"><button type="button" id="reset">เริ่มใหม่</button><button type="button" id="chime"></button></div>
   <a id="open" target="_blank" rel="noopener">เปิดหน้าจอมอนิเตอร์</a>
+  <a id="mc" target="_blank" rel="noopener">เปิดหน้าพิธีกร ถาม-ตอบ</a>
 </div>
 
 <script>
@@ -139,7 +153,8 @@ async function sync(fn,p){
 }
 const now=()=>performance.now()+off;
 const left=()=>!st?0:st.status==='run'?st.ends_ms-now():st.remain_ms;
-const level=ms=>ms<=2*6e4?3:ms<=5*6e4?2:ms<=15*6e4?1:0;
+/* จุดเตือนล่าสุดที่ผ่านมาแล้ว (นับเฉพาะจุดที่น้อยกว่าเวลาที่เลือก) ใช้เลือกสีพื้น */
+const level=ms=>MARKS.filter(m=>m*60<st.duration_s&&ms<=m*6e4).pop()||0;
 function text(ms){const s=ms>=0?Math.ceil(ms/1000):Math.floor(-ms/1000);return(ms<0?'+':'')+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function digits(el,t){if(el.dataset.t===t)return;el.dataset.t=t;el.classList.toggle('long',t.length>5);el.innerHTML=[...t].map(c=>'<i'+(c===':'?' class="c"':'')+'>'+c+'</i>').join('')}
 function track(el,ms){
@@ -170,11 +185,21 @@ function screenPage(){
   $('start').onclick=full;
   document.addEventListener('fullscreenchange',()=>{$('start').hidden=!!document.fullscreenElement});
   document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')full()});
+  /* คำถามที่พิธีกรกดขึ้นจอใน conference-qa */
+  let qv='';
+  const fit=()=>{const b=$('sQ'),t=$('sQt');if(b.hidden)return;let z=Math.min(innerWidth*.05,innerHeight*.085);do{t.style.fontSize=z+'px';z-=2}while(z>16&&b.scrollHeight>b.clientHeight+1)};
+  const ask=async()=>{
+    try{const d=await rpc('qa_screen',{p_hall:HALL,p_since:qv});
+      if(!d.same){qv=d.v;const q=d.item,n=(d.queue||[]).length;$('sQ').hidden=!q;$('screen').classList.toggle('q',!!q);
+        if(q){$('sQt').textContent=q.text;$('sQw').textContent='จาก '+(q.name||'ผู้ฟังไม่ระบุชื่อ')+(n?' · รอถามอีก '+n+' ข้อ':'');fit()}}
+    }catch(e){}
+    setTimeout(ask,3000)};
+  ask();addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);
   poll();awake();
   setInterval(()=>{
     if(!st)return;
     const ms=left(),l=st.status==='idle'?0:level(ms),hit=cross(ms);
-    $('screen').className=l?'l'+l:'';
+    $('screen').className=(l?'m'+l:'')+($('sQ').hidden?'':' q');
     $('sHall').textContent=st.name;digits($('sD'),text(ms));track($('sT'),ms);
     $('sLabel').textContent=ms<=0&&st.status!=='idle'?'หมดเวลา':st.status==='pause'?'หยุดชั่วคราว':st.status==='idle'?'เตรียมเริ่ม':'เวลาที่เหลือ';
     const dead=performance.now()-okAt>8000;
@@ -182,7 +207,7 @@ function screenPage(){
     $('sR').textContent=st.status==='run'&&ms>0?'สิ้นสุด '+clock(st.ends_ms):'';
     if(hit!==null){
       if(st.chime)beep(hit===0?4:hit<=5?3:2);
-      if(hit>0){$('aN').textContent=hit;$('alert').className='l'+level(hit*6e4);$('alert').hidden=false;alertT=performance.now()+SHOW_MS}
+      if(hit>0){$('aN').textContent=hit;$('alert').className='m'+hit;$('alert').hidden=false;alertT=performance.now()+SHOW_MS}
     }
     if(!$('alert').hidden&&(performance.now()>alertT||st.status!=='run'))$('alert').hidden=true;
   },100);
@@ -193,7 +218,7 @@ function remotePage(){
   const link=(b,t)=>{$('link').className=b?'bad':'';$('link').textContent=t};
   if(!key){link(1,'ลิงก์ไม่ครบ เปิดจากลิงก์เต็มที่มี #k= ต่อท้าย');return}
   $('durs').innerHTML=DUR.map(d=>'<button type="button" data-d="'+d+'"><b>'+d+'</b>นาที</button>').join('');
-  $('open').href=location.pathname+'?hall='+HALL+'&page=screen';
+  $('open').href=location.pathname+'?hall='+HALL+'&page=screen';$('mc').href='../conference-qa/?hall='+HALL+'&page=mc';
   let timer=0,stop=false;
   const bad=d=>{if(!d.error)return false;if(d.error==='key'||d.error==='hall'){stop=true;link(1,'ลิงก์ไม่ถูกต้อง เปิดจากลิงก์ที่ได้รับอีกครั้ง')}return true};
   const poll=async()=>{clearTimeout(timer);if(!busy)try{const d=await sync('timer_set',{p_hall:HALL,p_key:key});if(!bad(d))store.set('ct_'+HALL,key)}catch(e){}if(!stop&&!document.hidden)timer=setTimeout(poll,1500)};
@@ -223,13 +248,13 @@ function remotePage(){
   setInterval(()=>{
     if(!st||stop)return;
     const ms=left(),l=st.status==='idle'?0:level(ms),hit=cross(ms),run=st.status==='run';
-    $('rHall').textContent=st.name;$('face').className=l?'l'+l:'';digits($('rD'),text(ms));track($('rT'),ms);
+    $('rHall').textContent=st.name;$('face').className=l?'m'+l:'';digits($('rD'),text(ms));track($('rT'),ms);
     $('rLabel').textContent=ms<=0&&st.status!=='idle'?'หมดเวลา':run?'กำลังนับถอยหลัง':st.status==='pause'?'หยุดชั่วคราว':'พร้อมเริ่ม';
     const nx=MARKS.find(m=>m*6e4<ms);
     $('rNext').textContent=ms<=0?'เกินเวลาแล้ว':(nx?'เตือนครั้งถัดไปเมื่อเหลือ '+nx+' นาที':'ไม่มีการเตือนแล้ว')+(run?'\nสิ้นสุด '+clock(st.ends_ms):'');
     $('go').textContent=run?'หยุดชั่วคราว':st.status==='pause'?'นับต่อ':'เริ่มจับเวลา';$('go').className=run?'pause':'';
     document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d*60===st.duration_s));
-    const mk=MARKS.filter(m=>m*60<st.duration_s||m*6e4<ms).map(m=>'<span class="'+(m*6e4>=ms?'done':m===nx?'nx':'')+'">'+m+'</span>').join('');
+    const mk=MARKS.filter(m=>m*60<st.duration_s||m*6e4<ms).map(m=>'<span class="m'+m+(m*6e4>=ms?' done':m===nx?' nx':'')+'">'+m+'</span>').join('');
     if($('marks').dataset.h!==mk){$('marks').dataset.h=mk;$('marks').innerHTML=mk}
     $('chime').textContent='เสียงเตือนบนจอ: '+(st.chime?'เปิด':'ปิด');
     if(performance.now()-okAt>8000)link(1,'เชื่อมต่อไม่ได้ กำลังลองใหม่');else if(!st.screen)link(1,'ยังไม่ได้เปิดหน้าจอมอนิเตอร์');else link(0,'จอมอนิเตอร์เชื่อมต่ออยู่');
