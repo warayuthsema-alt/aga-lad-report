@@ -133,7 +133,7 @@ function render(s){
       '<div class="t"><b>' + esc(p.spot) + '</b><small>ผู้ลงทะเบียนที่จอดที่นี่ ' + fmt(p.people) + ' คน (รวมผู้ติดรถ)</small></div>' +
       (/^https:\/\//.test(p.url || '') ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">แผนที่</a>' : '') + '</div>').join('') + '</div>' +
     '<p class="note">นับรถจากแท็บจุดจอดในชีต ส่วนจำนวนคนนับเฉพาะคนที่จับคู่กับรายชื่อลงทะเบียนได้</p>';
-  if (s.syncedAt) $('upd').textContent = 'ข้อมูลจากชีตเมื่อ ' + new Date(s.syncedAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+  if (s.syncedAt) $('upd').textContent = 'ข้อมูลจากชีตเมื่อ ' + new Date(s.syncedAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' });
 }
 function load(){ rpc('rg_summary').then(render).catch(e => { if (!$('sum').querySelector('.stats')) $('sum').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; }); }
 load(); setInterval(load, 60000);
