@@ -64,7 +64,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 0 20px}
 
 <main class="wrap">
   <section class="card">
-    <h2>สรุปผู้ลงทะเบียน<small id="upd"></small></h2>
+    <h2>สรุปผู้เข้าร่วมงานที่ลงทะเบียน (ไม่รวมวิทยากร)<small id="upd"></small></h2>
     <div id="sum"><div class="sh"></div></div>
   </section>
 
@@ -77,7 +77,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 0 20px}
     <section class="card">
       <h2>สำหรับผู้เข้าร่วมงาน</h2>
       <div class="links">
-        <a class="lk" href="https://script.google.com/macros/s/AKfycbzUYZTjrJYqPA8wNsr7EQZmrN9HGFO842sZnVnF1uNtRBRPJMcEZPhFezg_nGD6xZTLdg/exec" target="_blank"><i>✓</i><span><b>ตรวจรายชื่อและที่จอดรถ</b><small>ค้นชื่อ ดูวันที่เข้าร่วม จุดจอด และนำทาง</small></span></a>
+        <a class="lk" href="https://script.google.com/macros/s/AKfycbzUYZTjrJYqPA8wNsr7EQZmrN9HGFO842sZnVnF1uNtRBRPJMcEZPhFezg_nGD6xZTLdg/exec" target="_blank"><i>✓</i><span><b>ตรวจสอบรายชื่อลงทะเบียนและจุดจอดรถ</b><small>เฉพาะผู้เข้าร่วมงาน ค้นชื่อ ดูวันที่ จุดจอด และนำทาง</small></span></a>
         <a class="lk" href="https://warayuthsema-alt.github.io/aga-lad-report/conference-agenda/" target="_blank"><i>≡</i><span><b>กำหนดการบนมือถือ</b><small>สแกนจาก QR บนบัตรคล้องคอ</small></span></a>
         <a class="lk" href="https://warayuthsema-alt.github.io/aga-lad-report/conference-qa/?hall=a" target="_blank"><i>?</i><span><b>ถามวิทยากร · Spotlight Theatre</b><small>หน้าส่งคำถาม ห้อง A</small></span></a>
         <a class="lk" href="https://warayuthsema-alt.github.io/aga-lad-report/conference-qa/?hall=b" target="_blank"><i>?</i><span><b>ถามวิทยากร · Technical Theatre</b><small>หน้าส่งคำถาม ห้อง B</small></span></a>
@@ -120,7 +120,7 @@ const rpc = window.RPC || (async fn => {
 });
 function render(s){
   $('sum').innerHTML = '<div class="stats">' +
-    '<div class="stat main"><b>' + fmt(s.people) + '</b><span>ผู้ลงทะเบียนทั้งหมด (คน)</span></div>' +
+    '<div class="stat main"><b>' + fmt(s.people) + '</b><span>ผู้เข้าร่วมงานทั้งหมด (คน)</span></div>' +
     '<div class="stat"><b>' + fmt(s.d7) + '</b><span>มาวันที่ 7 ม.ค.</span></div>' +
     '<div class="stat"><b>' + fmt(s.d8) + '</b><span>มาวันที่ 8 ม.ค.</span></div>' +
     '<div class="stat"><b>' + fmt(s.both) + '</b><span>มาทั้ง 2 วัน</span></div></div>';
